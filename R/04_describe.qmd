@@ -12,19 +12,19 @@ library("tidyverse")
 dat_aug <- read_tsv(here("data/03_augmented_data.tsv"), show_col_types = FALSE)
 ```
 
-Give the outcome groups descriptive names and set the order of the class columns again:
+A TSV file does not store the order of categories, so we set the order of `progression_status` and `smoking_exposure` for the plots:
 
 ```{r}
 dat_aug <- dat_aug |>
   mutate(
-    progression_status = factor(
+    progression_status = fct_relevel(
       progression_status,
-      levels = c("Persistent","Regressive", "Progressive", "Stable non-dysplasia")
+      "Persistent", "Regressive", "Progressive", "Stable non-dysplasia"
     ),
-    smoking_exposure = factor(
+    smoking_exposure = fct_relevel(
       smoking_exposure,
-      levels = c("Never smoker", "Light smoker", "Moderate smoker", "Heavy smoker")
-    ),
+      "Never smoker", "Light smoker", "Moderate smoker", "Heavy smoker"
+    )
   )
 ```
 
@@ -78,12 +78,12 @@ ggplot(dat_aug, aes(x = age, y = smoking_pack_years)) +
   )
 ```
 
-## 4. Is smoking balanced across the outcome groups?
+## 4. Is smoking balanced across the progression groups?
 
 ```{r}
 ggplot(dat_aug, aes(x = progression_status, fill = smoking_exposure)) +
   geom_bar() +
-  labs(title = "Smoking class within each outcome group", x = NULL, y = "Count", fill = NULL)
+  labs(title = "Smoking class within each progression group", x = NULL, y = "Count", fill = NULL)
 ```
 
 ## 5. PCA
@@ -111,7 +111,7 @@ ggplot(pca_data, aes(x = PC1, y = PC2, colour = progression_status)) +
   labs(title = "PCA of all genes", colour = NULL)
 ```
 
-## 6. Marker genes by outcome group
+## 6. Marker genes by progression group
 
 **MKI67** and **TOP2A**: cell division. **KRT6A**: squamous cells (dysplasia). **FOXJ1**: ciliated cells (normal airway).
 
@@ -121,7 +121,7 @@ dat_aug |>
   pivot_longer(cols = -progression_status, names_to = "gene", values_to = "expression") |>
   ggplot(aes(x = gene, y = expression, fill = progression_status)) +
   geom_boxplot() +
-  labs(title = "Marker genes by outcome group", x = NULL, y = "log2 expression", fill = NULL)
+  labs(title = "Marker genes by progression group", x = NULL, y = "log2 expression", fill = NULL)
 ```
 
 ## 7. Smoking-related genes by smoking class
@@ -139,10 +139,10 @@ dat_aug |>
 
 ## Observations
 
-1.  **Histology:** persistent and progressive biopsies are dysplastic at follow-up; regressive and stable normal are not. Regressive and progressive biopsies change by several grades.
-2.  **Age classes:** Younger < 55.5 (16), Middle-aged 55.5–65 (32), Older > 65 (15).
+1.  **Histology:** Persistent and Progressive biopsies are dysplastic at follow-up; Regressive and Stable non-dysplasia are not. Regressive and Progressive biopsies change by several grades.
+2.  **Age:** patients are 43 to 77 years old (median 61), and half of them are between 55.5 and 65.
 3.  **Age and smoking are correlated** (r ≈ 0.45), so they should not be treated as independent predictors.
-4.  **Smoking:** most samples are heavy smokers and only 2 are never-smokers, but the mix is similar in every outcome group, so smoking is unlikely to explain group differences.
-5.  **PCA:** the groups separate along PC2, which follows histological grade (r ≈ 0.6). Much of the variation in gene expression reflects how dysplastic the tissue is.
-6.  **Marker genes:** MKI67, TOP2A and KRT6A are highest in persistent dysplasia and lowest in stable normal; FOXJ1 shows the opposite. Dysplastic tissue divides more and loses normal airway cells.
+4.  **Smoking:** most samples are heavy smokers and only 2 are never-smokers, but the mix is similar in every progression group, so smoking is unlikely to explain group differences.
+5.  **PCA:** the groups separate along PC2, with Persistent at the top and Stable non-dysplasia at the bottom. PC2 follows histological grade (r ≈ 0.6), so much of the variation in gene expression reflects how dysplastic the tissue is.
+6.  **Marker genes:** MKI67, TOP2A and KRT6A are highest in Persistent and lowest in Stable non-dysplasia; FOXJ1 shows the opposite. Dysplastic tissue divides more and loses normal airway cells.
 7.  **Smoking genes:** CYP1B1 rises and SCGB1A1 falls with heavier smoking, but the spread within each class is large.
