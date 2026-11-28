@@ -1,0 +1,148 @@
+GROUP 23 — NARRATION SCRIPT
+Baseline expression and later bronchial dysplasia
+Repository snapshot: fd13e837c75dc38433cb2b82a65928679aac16ec, 28 November 2026
+Title + 10 content slides. Planned duration: 10 minutes.
+Assign Speaker A–E within your team. Each has a two-minute block.
+All members remain responsible for the whole project.
+Numerical results are a snapshot of the committed TSV files. Review and update them with your final analysis.
+
+Title: Baseline expression and later bronchial dysplasia
+Speaker A / 00:00–00:15 / 15 seconds
+
+We are Group 23. We examined baseline gene expression and later bronchial dysplasia, with a focus on how the original histological grade changes the associations.
+
+Presenter cue: Introduce the whole team. Keep the title brief, then advance.
+
+Sources:
+https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114489
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6147150/
+
+
+Slide 1: Baseline expression and later lesion outcome
+Speaker A / 00:15–01:05 / 50 seconds
+
+Bronchial dysplasia is an abnormality in airway tissue that can persist, regress, or develop at a previously nondysplastic site. Merrick and colleagues studied the molecular differences associated with these outcomes. Our question is whether baseline gene expression differs according to later dysplasia status, and whether those differences remain after accounting for the original histological grade. We focus on association within this cohort. We also use the project to demonstrate a reproducible workflow, from clinical text fields and microarray identifiers to interpretable gene-level models. We begin with how the samples and outcome groups were defined.
+
+Presenter cue: Emphasize baseline measurement versus later outcome. Do not describe this as a validated prediction model.
+
+Sources:
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6147150/
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/05_analysis_1.qmd
+
+
+Slide 2: Four trajectories define the comparison
+Speaker A / 01:05–02:00 / 55 seconds
+
+The expression measurements come from 63 baseline bronchial biopsies. Each sample has a later histological assessment. There are 23 sites with persistent dysplasia, 15 that regress, nine that develop dysplasia, and 16 that remain nondysplastic. Our main analysis combines persistent and progressive sites, giving 32 samples with dysplasia at follow-up. It compares them with the 31 regressive or stable sites without dysplasia at follow-up. This means the comparison includes both baseline states. It is broader than a comparison restricted to lesions already dysplastic at baseline. These are biopsy samples, so we should also avoid automatically interpreting the number as 63 independent patients.
+
+Presenter cue: Point to the four group counts, then the two combined outcome groups. Handoff to Speaker B.
+
+Sources:
+https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114489
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/02_meta_clean.qmd
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/05_analysis_1.qmd
+
+
+Slide 3: The project workflow makes each decision visible
+Speaker B / 02:00–03:00 / 60 seconds
+
+Our workflow starts with GEOquery, which retrieves the processed series matrix and sample annotations. The loading document writes separate expression and metadata TSV files. Two cleaning documents then handle the clinical fields and the expression features. The augment document joins the cleaned outputs by sample identifier and creates descriptive variables, including smoking-exposure categories and trajectory labels. The describe document explores the cohort and expression structure. Finally, the analysis document reshapes the augmented table, fits gene-level models, and saves result tables and figures. Keeping these stages and their inputs explicit makes the sequence easier to review. Saved tables keep numerical results connected to the models, and the figures communicate the same comparisons.
+
+Presenter cue: Follow the workflow diagram. Name stages rather than reading every filename.
+
+Sources:
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/01_load.qmd
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/02_meta_clean.qmd
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/02_expression_clean.qmd
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/03_augment.qmd
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/04_describe.qmd
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/05_analysis_1.qmd
+
+
+Slide 4: Clinical codes became interpretable variables
+Speaker B / 03:00–04:00 / 60 seconds
+
+The clinical metadata needed interpretation before conversion. We retained both baseline diagnoses: the fixed-tissue assessment and the frozen-tissue assessment linked to expression measurement. The code ND became a missing fixed-tissue grade. Diagnoses ending in point one carry an angiogenic annotation, so we separated the integer grade from a logical indicator instead of treating the decimal as extra severity. We reconstructed the four groups from baseline frozen grade and follow-up grade. At follow-up, grade three was grouped with nondysplastic outcomes to match the deposited classifications. All 63 reconstructed labels matched the originals. We then kept one outcome-group column, while retaining the reconstruction and comparison in the cleaning document.
+
+Presenter cue: Explain one example such as 5.1 becoming grade 5 plus an annotation. Handoff to Speaker C.
+
+Sources:
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/02_meta_clean.qmd
+https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114489
+
+
+Slide 5: Annotation defines the gene-level dataset
+Speaker C / 04:00–05:00 / 60 seconds
+
+The starting expression matrix contains 33,252 Affymetrix features across 63 samples. These measurements are already normalized on a log-two scale. Our cleaning script queries the platform annotation package for Entrez identifiers and gene symbols. It removes mappings without an Entrez identifier, retains the first mapping for each feature, and averages log-two expression values when multiple retained features map to the same gene. The saved analysis tests 19,998 genes. We then reshape the table so that samples are rows and join it to metadata using sample identifiers. The first-mapping rule is a simplifying choice that can discard alternative annotations, so it belongs in our interpretation and limitations rather than being treated as a purely mechanical step.
+
+Presenter cue: Distinguish original transcript-cluster features from gene identifiers. Averaging is on the log2 scale.
+
+Sources:
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/02_expression_clean.qmd
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/03_augment.qmd
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_key_numbers.tsv
+
+
+Slide 6: Two linear models test the role of baseline grade
+Speaker C / 05:00–06:00 / 60 seconds
+
+For each gene, the response variable is baseline log-two expression. The first model includes only follow-up dysplasia status. The second includes that status plus the numerical baseline frozen grade. We implement this with nested gene tables, map to fit ordinary linear models, and broom to extract estimates and confidence intervals. The reference group has no dysplasia at follow-up. A positive outcome coefficient therefore means higher baseline expression in sites that later have dysplasia. We adjust p-values using Benjamini-Hochberg separately within each model and use a five-percent threshold. These are ordinary gene-wise linear models. They differ from limma and from the original paper's full analysis, so identical gene counts are not expected.
+
+Presenter cue: Point to the two formulas and reference group. Handoff to Speaker D.
+
+Sources:
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/05_analysis_1.qmd
+
+
+Slide 7: 3,101 genes meet the unadjusted FDR threshold
+Speaker D / 06:00–07:00 / 60 seconds
+
+The unadjusted analysis identifies 3,101 genes at the selected false-discovery-rate threshold. Of these, 1,448 have higher baseline expression in the group with dysplasia at follow-up, and 1,653 have lower expression. In the volcano plot, horizontal position shows the estimated log-two expression difference. The vertical axis uses the negative log-ten of the raw p-value, while the point colors use the adjusted significance classification. Those are different quantities. The plot shows extensive association, but it does not establish that all these signals provide information beyond the initial tissue abnormality. Because baseline severity can be associated with both expression and outcome, we next compare these results with the adjusted model.
+
+Presenter cue: Explain axes and colors. Plot labels use persistent/regressive shorthand for the full 32-versus-31 contrast.
+
+Sources:
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_volcano.png
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_key_numbers.tsv
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/05_analysis_1.qmd
+
+
+Slide 8: Baseline adjustment reduces discoveries to 1,048
+Speaker D / 07:00–08:00 / 60 seconds
+
+After including baseline frozen grade, 1,048 genes meet the same adjusted significance threshold. There are 505 positive and 543 negative outcome coefficients. Of the adjusted discoveries, 1,046 also appear in the unadjusted set, while two become significant only after adjustment. The comparison plot helps us see whether estimated differences remain similar or move toward zero. The reduction in significant genes shows that baseline grade materially affects the analysis. It does not prove that every lost association was false, because adjustment also changes uncertainty. The remaining results support an outcome association conditional on our model's baseline-grade adjustment. They still require caution about other covariates and the assumptions of that adjustment.
+
+Presenter cue: Use the diagonal as the unchanged-effect reference. Handoff to Speaker E.
+
+Sources:
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_adjusted_vs_unadjusted.png
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_key_numbers.tsv
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_de_results.tsv
+
+
+Slide 9: Selected cell-cycle and adhesion genes remain associated
+Speaker E / 08:00–09:00 / 60 seconds
+
+We examined three genes highlighted by Merrick and colleagues. PLK1 is associated with cell-cycle regulation, while DSG3 and JUP relate to epithelial adhesion. All three retain positive outcome coefficients after baseline-grade adjustment. The estimates are approximately 0.753, 1.539, and 0.642 log-two units, respectively. Their adjusted p-values are about 0.0127, 0.00342, and 0.00129. The boxplots display observed expression across the four trajectories, with a separate vertical scale for each gene. They show the data behind the examples, whereas the adjusted coefficients come from the regression models. These selected genes are consistent with parts of the published biological picture, but three examples do not establish pathway-wide enrichment.
+
+Presenter cue: Read symbols as P-L-K-one, D-S-G-three, and JUP. Mention separate y scales; do not compare raw panel heights.
+
+Sources:
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_key_genes.png
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_de_results.tsv
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6147150/
+
+
+Slide 10: Baseline adjustment changes the expression signal
+Speaker E / 09:00–10:00 / 60 seconds
+
+Our main conclusion is that baseline histological grade substantially changes which expression associations we detect, while selected cell-cycle and adhesion genes remain associated with follow-up dysplasia. The project also makes the data decisions visible, from clinical recoding through feature mapping to model comparison. Several limitations frame that conclusion. Baseline grade is ordinal, but our model treats its effect as linear. We have not resolved whether multiple biopsies belong to the same patient. Annotation choices can affect gene summaries, and bulk tissue mixes cell types. Age and smoking were not included in these models. Finally, this is one cohort without independent validation, so our results describe associations and do not demonstrate causation or clinical prediction.
+
+Presenter cue: Finish with one scientific conclusion and one workflow contribution. Invite questions without adding another slide.
+
+Sources:
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/02_expression_clean.qmd
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/05_analysis_1.qmd
+https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_key_numbers.tsv
+
