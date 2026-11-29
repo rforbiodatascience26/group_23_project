@@ -3,7 +3,7 @@ title: "02_expression_clean"
 format: html
 ---
 
-##Load libraries and data
+## Load libraries and data
 ```{r}
 library(here)
 library(hugene10sttranscriptcluster.db) 
@@ -13,7 +13,7 @@ expr_clean <- read_tsv(here("data/01_expression_load.tsv"),
                        show_col_types = FALSE)
 ```
 
-##Drop NAs and duplicates
+## Drop NAs and duplicates
 ```{r}
 # Change ID column name
 expr_clean <- expr_clean |> 
@@ -61,19 +61,20 @@ probe_collapse_summary <- probe_map |>
   )
 
 probe_collapse_summary |>
-  ggplot(aes(x = n_probes, weight = n_genes)) +
-  geom_density(fill = "gray", alpha = 0.5, color = "black", bw = 0.8) +
+  mutate(pct_genes = n_genes / sum(n_genes) * 100) |>
+  ggplot(aes(x = factor(n_probes), y = n_genes)) +
+  geom_col(fill = "gray", color = "black") +
   labs(
-    title = "Density of Probes Mapped per Gene",
+    title = "Probes Mapped per Gene",
     x = "Number of Probes per Gene",
-    y = "Density"
-  ) 
+    y = "Number of Genes" 
+  )
 
 probe_collapse_summary
 ```
 As we can see the majority of genes (18784) are covered by only one probe, and the number of genes with n number of probes drops exponentially as n increases.  
 
-##Join ENTREZ IDs data frame to expr data frame
+## Join ENTREZ IDs data frame to expr data frame
 ```{r}
 # Join ENTREZ IDs to expression data and collapse probe duplicates to ENTREZ IDs by averaging the values
 expr_clean <- expr_clean|> 
@@ -88,7 +89,7 @@ expr_clean |>
   glimpse()
 ```
 
-##Save the expr_clean to a tsv file
+## Save the expr_clean to a tsv file
 ```{r}
 write_tsv(expr_clean, here("data/02_clean_expression.tsv"))
 ```
