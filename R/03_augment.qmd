@@ -2,7 +2,7 @@
 title: "03_augment"
 format: html
 ---
-##Load libraries and data
+## Load libraries and data
 ```{r}
 library(here)
 library(tidyverse)
@@ -11,7 +11,7 @@ expr_clean <- read_tsv(here("data","02_clean_expression.tsv"), show_col_types = 
 metadata_clean <- read_tsv(here("data","02_clean_metadata.tsv"), show_col_types = FALSE)
 ```
 
-##Transpose the expression dataframe so columns become entrez IDs and rows become samples, to match the format of the metadata
+## Transpose the expression dataframe so columns become entrez IDs and rows become samples, to match the format of the metadata
 ```{r}
 expr_transposed <- expr_clean |>
   dplyr::select(-SYMBOL)  |>            #symbol column is dropped
@@ -28,7 +28,7 @@ dim(dat_aug)
 slice_sample(dat_aug, n=10)
 ```
 
-##Enriching the joint dataset with new columns useful for descriptive statistics and visualization
+## Enriching the joint dataset with new columns useful for descriptive statistics and visualization
 ```{r}
 #Create a new "smoking_exposure" column that categorizes the samples based on the values in "smoking_pack_years" according to the classification proposed by Giuliano et al. (10.1001/jamaoto.2023.1573). These categories are then converted into an ordered factor.
 
@@ -59,7 +59,7 @@ dat_aug <- dat_aug |>
   relocate(progression_status, .after = outcome_group)
 ```
 
-##Write the dat_aug into a tsv file
+## Write the dat_aug into a tsv file
 ```{r}
 write_tsv(dat_aug, here("data", "03_augmented_data.tsv"))
 ```
