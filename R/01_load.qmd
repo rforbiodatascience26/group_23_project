@@ -3,7 +3,7 @@ title: "01_load"
 format: html
 ---
 
-##Load libraries
+## Load libraries
 ```{r}
 library(GEOquery)
 library(Biobase)
@@ -11,7 +11,7 @@ library(here)
 library(tidyverse)   #tidyverse last so no overshadowing from BioConductor packages
 ```
 
-##Load and save data
+## Load and save data
 ```{r}
 # Download the processed Series Matrix and annotations
 eset <- getGEO("GSE114489", GSEMatrix = TRUE) |> 
