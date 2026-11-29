@@ -3,7 +3,7 @@ title: "02_meta_clean"
 format: html
 ---
 
-##Load libraries and data
+## Load libraries and data
 ```{r}
 library(here)
 library(tidyverse)
@@ -13,7 +13,7 @@ metadata <- read_tsv(here("data", "01_meta_load.tsv"),
                      show_col_types = FALSE)
 ```
 
-##Clean metadata
+## Clean metadata
 
 Step 1: Dive into the composition and content of the metadata set, as it relates to clinical annotations.
 
