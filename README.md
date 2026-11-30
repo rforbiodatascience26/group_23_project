@@ -70,14 +70,6 @@ code together so that every group member can explain it.
 
 **Scope**
 
-| Part of the project | How AI was used |
-|:--|:--|
-| `01_load`, `02_meta_clean`, `02_expression_clean` | Copilot: choosing the probe-to-gene annotation package; troubleshooting |
-| `03_augment`, `04_describe` | Claude Code: drafting the age-group column and exploratory plots |
-| `05_analysis_1`, `06_analysis_2`, `00_all` | Claude: drafting the per-gene model pipeline (`nest()`, `map()`, `lm()`, `tidy()`), the result plots and the run-all document; tested on test data before running on the real data |
-| `doc/presentation.qmd` | ChatGPT: first template of the Quarto slides; Claude: results and discussion slides and speaker notes |
-| README and Git | Copilot and Claude: wording and Git troubleshooting |
-
 The scientific choices (outcome definition, adjusting for baseline grade,
 averaging probes per gene, comparison with the paper) were decided by the
 group; AI was used to explore and explain the options.
