@@ -41,26 +41,6 @@ expr_clean <- read_tsv(
 )
 ```
 
-## Define the outcome
-
-Groups 1 and 3 became (or stayed) dysplastic at follow-up.
-Groups 2 and 4 were non-dysplastic at follow-up.
-"Nondysplastic" is the reference level, so a positive estimate means "higher in
-dysplastic lesions".
-
-```{r}
-# Set the follow-up status as factors
-dat_aug <- dat_aug |> 
-  mutate(followup_status = factor(
-    followup_status,
-    levels = c("Nondysplastic", "Dysplastic")
-    )
-  )
-# Check: 32 dysplastic and 31 non-dysplastic follow-up biopsies
-dat_aug |>
-  count(outcome_group, followup_status)
-```
-
 ## Gene symbol lookup
 
 `03_augment` names the gene columns by Entrez ID only. The symbols are taken

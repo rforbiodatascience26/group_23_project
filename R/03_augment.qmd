@@ -28,7 +28,38 @@ dim(dat_aug)
 slice_sample(dat_aug, n=10)
 ```
 
-## Enriching the joint dataset with new columns useful for descriptive statistics and visualization
+## Augmenting the joint dataset with new columns useful for descriptive statistics and visualization
+
+```{r}
+# Create a new column regarding the progression status of the disease
+dat_aug <- dat_aug |> 
+  mutate(
+    progression_status = case_when(
+        outcome_group == "Group 1" ~ "Persistent",
+        outcome_group == "Group 2" ~ "Regressive",
+        outcome_group == "Group 3" ~ "Progressive",
+        outcome_group == "Group 4" ~ "Stable non-dysplasia"
+      )
+  ) |> 
+  relocate(progression_status, .after = outcome_group)
+```
+
+### Adding an outcome column that will become useful for the analysis
+Groups 1 and 3 became (or stayed) dysplastic at follow-up. Groups 2 and 4 were non-dysplastic at follow-up. "Nondysplastic" is the reference level, so a positive estimate means "higher in dysplastic lesions".
+
+```{r}
+# Set the follow-up status as factors
+dat_aug <- dat_aug |> 
+  mutate(followup_status = factor(
+    followup_status,
+    levels = c("Nondysplastic", "Dysplastic")
+    )
+  )
+# Check: 32 dysplastic and 31 non-dysplastic follow-up biopsies
+dat_aug |>
+  count(outcome_group, followup_status)
+```
+
 ```{r}
 #Create a new "smoking_exposure" column that categorizes the samples based on the values in "smoking_pack_years" according to the classification proposed by Giuliano et al. (10.1001/jamaoto.2023.1573). These categories are then converted into an ordered factor.
 
@@ -42,21 +73,6 @@ dat_aug <- dat_aug |>
       )
   ) |> 
   relocate(smoking_exposure, .after = smoking_pack_years)
-```
-
-
-```{r}
-# Create new columns regarding the progression status of the disease
-dat_aug <- dat_aug |> 
-  mutate(
-    progression_status = case_when(
-        outcome_group == "Group 1" ~ "Persistent",
-        outcome_group == "Group 2" ~ "Regressive",
-        outcome_group == "Group 3" ~ "Progressive",
-        outcome_group == "Group 4" ~ "Stable non-dysplasia"
-      )
-  ) |> 
-  relocate(progression_status, .after = outcome_group)
 ```
 
 ## Write the dat_aug into a tsv file
