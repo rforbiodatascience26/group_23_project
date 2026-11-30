@@ -2,7 +2,7 @@
 title: "01_load.qmd"
 format:
   html:
-   embed-resources: true
+   embed-resources: true
 ---
 
 ## Load libraries
@@ -26,7 +26,7 @@ metadata <- pData(eset)
 # Inspect the metadata
 dim(metadata)
 colnames(metadata)
-View(metadata)
+glimpse(metadata)
 
 # Create data folder if needed
 dir.create(here("data"), showWarnings = FALSE)
