@@ -36,12 +36,12 @@ Information about the data used and related links:
 
 ## AI Use Declaration
 
-**Tools:** We used GitHub Copilot during this project.
+**Tools:** We used GitHub Copilot, Google Gemini and Claude during this project.
 
-**Purpose:** We used Copilot to understand the scientific literature, to debug errors when we ran into them, and to brainstorm which plots could be made from the data.
+**Purpose:** We used those AI tools to understand the scientific literature, to debug errors when we ran into them, and to brainstorm which plots could be made from the data.
 
-**Scope:** In the Describe (visualisation) part of the project, Copilot helped us understand what the different columns of the dataset mean, what a gene is, and what dysplasia is. It supported our understanding of the background and did not produce the final analysis for us.
+**Scope:** In the Describe (visualisation) part of the project, Copilot helped us understand what the different columns of the dataset mean, what a gene is, and what dysplasia is. It supported our understanding of the background and did not produce the final analysis for us. For cleaning it helped us to identify the specific package that is suitable to use for the mapping of probes to genes and also for troubleshooting.
 
-**Verification:** We checked Copilot's answers against the actual data to see whether they made sense. We also checked whether each suggestion added value to our project before we used it.
+**Verification:** We checked the generated answers against the actual data to see whether they made sense. We also checked whether each suggestion added value to our project before we used it.
 
-**Impact:** Copilot helped us solve issues faster and move past problems when we were stuck. One example was running a teammate's code in our own RStudio, where some statements had been left out of the code even though it ran locally for them. This saved us time and let us spend more of it on the analysis itself.
+**Impact:** Those AI tools helped us solve issues faster and move past problems when we were stuck. One example was running a teammate's code in our own RStudio, where some statements had been left out of the code even though it ran locally for them. This saved us time and let us spend more of it on the analysis itself.
