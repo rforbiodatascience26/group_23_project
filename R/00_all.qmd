@@ -1,14 +1,42 @@
 ---
 title: "00_all"
-format: 
+format:
   html:
     embed-resources: true
 ---
 
+## Aim
+
+Rendering this document runs the whole project in one go: every analysis
+document in `R/`, in order, and then the presentation. Each document runs
+in its own R session and reads only the files written by the step before,
+so every document can also be rendered on its own.
+
+| Step | Document | Writes |
+|:--|:--|:--|
+| 1 | `01_load.qmd` | `data/01_*.tsv` |
+| 2 | `02_expression_clean.qmd`, `02_meta_clean.qmd` | `data/02_*.tsv` |
+| 3 | `03_augment.qmd` | `data/03_augmented_data.tsv` |
+| 4 | `04_describe.qmd` | `results/04_*.png` |
+| 5 | `05_analysis_1.qmd` | `results/05_*.tsv` |
+| 6 | `06_analysis_2.qmd` | `results/06_*.png` |
+| 7 | `doc/presentation.qmd` | `doc/presentation.html` |
+
+The rendered report of each document is saved in `results/`.
+
+## Load libraries
+
 ```{r}
 library("here")
 library("tidyverse")
+```
 
+## Render the analysis documents in order
+
+`walk()` renders one document after the other (no loops, as in lab 6).
+`--output-dir` puts each self-contained report directly in `results/`.
+
+```{r}
 scripts <- c(
   "01_load.qmd",
   "02_expression_clean.qmd",
@@ -19,11 +47,27 @@ scripts <- c(
   "06_analysis_2.qmd"
 )
 
-# Render each document in order and put its report in results/
-scripts |>
-  walk(~ system2(
+render_status <- scripts |>
+  map_int(~ system2(
     "quarto",
     c("render", here("R", .x), "--output-dir", here("results"))
   ))
+
+# Check: 0 means the document rendered without errors
+tibble(document = scripts, status = render_status)
 ```
 
+## Render the presentation
+
+The presentation reads its numbers from the `.tsv` files and its figures
+from the `.png` files in `results/`, so it is rendered last. It stays in
+`doc/` as `presentation.html`, the file handed in on DTU Learn.
+
+```{r}
+presentation_status <- system2(
+  "quarto",
+  c("render", here("doc", "presentation.qmd"))
+)
+
+tibble(document = "presentation.qmd", status = presentation_status)
+```

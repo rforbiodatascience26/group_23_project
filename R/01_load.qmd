@@ -2,7 +2,7 @@
 title: "01_load.qmd"
 format:
   html:
-   embed-resources: true
+   embed-resources: true
 ---
 
 ## Load libraries

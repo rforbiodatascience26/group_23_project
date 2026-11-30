@@ -43,6 +43,25 @@ expr_clean <- read_tsv(
 )
 ```
 
+## Set the reference level of the outcome
+
+`03_augment` creates `followup_status`, but factor levels are lost when a
+table is saved as `.tsv` (the FAQ advises flat text files). We therefore set
+the levels again here. "Nondysplastic" is the reference level, so a positive
+estimate means "higher in lesions dysplastic at follow-up".
+
+```{r}
+dat_aug <- dat_aug |>
+  mutate(followup_status = factor(
+    followup_status,
+    levels = c("Nondysplastic", "Dysplastic")
+  ))
+
+# Check: 32 dysplastic and 31 nondysplastic follow-up biopsies
+dat_aug |>
+  count(outcome_group, followup_status)
+```
+
 ## Gene symbol lookup
 
 `03_augment` names the gene columns by Entrez ID only. The symbols are taken
