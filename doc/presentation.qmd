@@ -158,31 +158,41 @@ We are Group 23. We examined baseline gene expression and later bronchial dyspla
 
 :::
 
-## Baseline expression and later lesion outcome {#s1}
+
+## Can gene expression tell us something we cannot see through the microscope? {#s1 .smaller}
 
 ::: {.section-label}
 Introduction
 :::
-:::: {.columns}
-::: {.column width="62%"}
-:::
-bronchial dysplasia --> invasive squamous cell carcinoma (SCC)
 
-A specific site in the bronchi can:\
-1. develop dysplasia\
-2. remain dysplastic\
-3. regress to healthy tissue\
+::::: {.columns}
 
-::: {.big-question}
-Is *baseline gene expression* a good predictor of *future dysplasia status*?
+:::: {.column width="58%"}
 
-:::
-::: {.column width="34%"}
+**Bronchial dysplasia → invasive squamous cell carcinoma (SCC)**
+
+![](s1_displasia_to_cancer.png){width=95% fig-align="center"}
+
+A bronchial site can:
+
+- Develop dysplasia
+- Remain dysplastic
+- Regress to a nondysplastic state
+- Remain nondysplastic
+
+::::
+
+:::: {.column width="38%"}
 
 ::: {.timepoint}
 <p class="subhead">At baseline</p>
 
-Expression + histological score
+Gene expression + histological grade
+:::
+
+::: {style="text-align: center; font-size: 0.8em; margin: 0.3em 0;"}
+↓\
+Mean follow-up: 12.3 months
 :::
 
 ::: {.timepoint}
@@ -191,73 +201,156 @@ Expression + histological score
 Histological outcome
 :::
 
-:::
 ::::
 
+:::::
+
+::: {.big-question}
+Is **baseline gene expression** associated with **future dysplasia status**?
+:::
+
 ::: {.source}
-[Merrick et al. (2018)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6147150/); [GEO GSE114489](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114489).
+[Merrick et al. (2018)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6147150/) · [GEO GSE114489](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114489) · [Illustration source](https://nhoreviveresearch.com/blogs/low-grade-vs-high-grade-dysplasia-guide/)
 :::
 
 ::: {.notes}
 
-**Speaker A · 50 seconds**
+**Speaker A · 50–60 seconds**
 
-Main: Squamous cell carcinoma (SCC) of the lung is a type of non–small cell lung cancer (NSCLC). NSCLC has a higher mortality than the next four tumor types combined. Bronchial dysplasia is the precursor of invasive squamous cell carcinoma and it is not detected by low-dose CT. Merrick and colleagues, the authors of the study we worked with, hypothesized that changes in gene expression that distinguish high risk persistent from low risk regressive bronchial dysplasia could elucidate key cellular activities that mediate progression of lesions to invasive SCC. A specific site in the bronchi can either 1) develop dysplasia, 2) remain dysplastic or 3) regress to healthy tissue. That's the most important part of the study's context. What about the kind of data they produced? Participants underwent bronchoscopy, in which clinicians collected biopsies from a specific bronchial site at the beginning of the study ("baseline"), and later at a follow-up procedure. Samples were used to obtain microarray gene expression and histological data, whereas only histological assessment was performed in follow-up tissue (which served to determine the outcome). We replicated part of the original study's workflow and investigated whether baseline gene expression differs according to later dysplasia status. In this project we developed a reproducible data pipeline, from capture of clinical and demographic data, and microarray identifiers, to interpretable gene-level models. Now, let's talk data...
+Bronchial dysplasia is a precancerous lesion that can precede
+invasive squamous cell carcinoma of the lung.
 
-Extra: Bronchial dysplasia is a pre-cancerous airway lesion. The average follow-up interval of 12.3 months. We focus on association within this cohort. Subsequent question: whether those differences remain after accounting for the original histological grade.
+However, not all bronchial sites follow the same trajectory.
+Some develop dysplasia, some remain dysplastic, and others
+regress or remain nondysplastic.
 
-**Cue:** Emphasize baseline measurement versus later outcome. Do not describe this as a validated prediction model.
+Merrick and colleagues investigated whether gene expression
+differences could help explain these different outcomes.
 
-**Sources:**
+Participants underwent bronchoscopy at baseline and again
+at follow-up. At baseline, researchers obtained microarray
+gene expression measurements and histological diagnoses.
+At follow-up, histology was used to determine the outcome.
 
-- https://pmc.ncbi.nlm.nih.gov/articles/PMC6147150/
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/05_analysis_1.qmd
+In our project, we partially reproduced their analytical
+workflow and investigated whether baseline gene expression
+is associated with future dysplasia status.
+
+**Cue:** Emphasize baseline measurements versus later outcomes.
+Do not describe this as a clinically validated prediction model.
 
 :::
 
-## Four trajectories define the comparison {#s2}
+
+## Import datasets and tidy metadata {#s2 .smaller}
 
 ::: {.section-label}
 Materials and methods
 :::
 
-::: {.columns}
-metadata retrieved with pData() (GEOquery) had many redundant columns (e.g., submission_data, organism, )
-::: {.column width="40%"}
-**Clinical outcome groups**
+::::: {.columns}
 
-**63 biopsy samples**\
-- Group 1: Persistent - 23\
-- Group 2: Regressive - 15\
-- Group 3: Progressive - 9\
-- Group 4: Stable - 16\
+:::: {.column width="43%"}
+
+**01 — Data acquisition**
+
+- `GEOquery`: `getGEO()`
+- `exprs()` and `pData()`
+
+**02 — Variable selection**
+
+- Sample identifiers
+- Age and cumulative smoking exposure
+- Histological diagnoses
+
+**03 — Data cleaning**
+
+- Remove redundant variables
+- Convert data types
+- Check missing values
+
+**04 — Group reconstruction**
+
+- Baseline and follow-up diagnoses
+- Validate against original group labels
+
+::::
+
+:::: {.column width="53%"}
+
+**63 bronchial biopsy samples**
+
+![](../results/04_group_distribution.png){width=100% fig-align="center"}
+
+::: {style="text-align: center; font-size: 0.8em;"}
+All 63 reconstructed group labels matched the original classifications.
 :::
 
-::: {.column width="60%"}
-![Distribution of biopsy samples across the four clinical outcome groups.](../results/04_group_distribution.png){width=100%}
-:::
+::::
+
+:::::
+
+:::: {.columns}
+
+::: {.column width="48%" style="text-align: center;"}
+
+[**32**]{style="font-size: 1.8em; color: #69d6c6;"}
+
+**Dysplastic at follow-up**\
+Groups 1 + 3
 
 :::
+
+::: {.column width="48%" style="text-align: center;"}
+
+[**31**]{style="font-size: 1.8em; color: #69d6c6;"}
+
+**Nondysplastic at follow-up**\
+Groups 2 + 4
+
+:::
+
+::::
 
 ::: {.source}
-[GSE114489](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114489); team source: `02_meta_clean.qmd` and `04_describe.qmd`.
+[GSE114489](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114489) · Team source: `02_meta_clean.qmd` and `04_describe.qmd`
 :::
 
 ::: {.notes}
 
-**Speaker A · 55 seconds**
+**Speaker A · 55–60 seconds**
 
-We begin with how the samples and outcome groups were defined. The expression measurements come from 63 baseline bronchial biopsies. The researchers defined the outcome of each sample using a seven-point histological scale, with baseline and follow-up histological assessment. There are 23 samples with persistent dysplasia, 15 that regress, 9 that develop dysplasia, and 16 that remain nondysplastic. Our main analysis combines persistent and progressive sites, giving 32 samples with dysplasia at follow-up. It compares them with the 31 regressive or stable sites without dysplasia at follow-up. This means the comparison includes both baseline states. It is broader than a comparison restricted to lesions already dysplastic at baseline. These are biopsy samples, so we should also avoid automatically interpreting the number as 63 independent patients.
+We retrieved the processed expression and clinical metadata
+using GEOquery.
 
-**Cue:** Point to the four group counts, then the two combined outcome groups. Handoff to Speaker B.
+The original metadata contained many redundant variables,
+so we selected the relevant clinical characteristics:
+sample identifiers, age, cumulative smoking exposure,
+and histological diagnoses.
 
-**Sources:**
+We converted character strings into appropriate data types,
+checked for missing values, and independently reconstructed
+the four outcome groups using baseline and follow-up
+histological grades.
 
-- https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114489
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/02_meta_clean.qmd
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/05_analysis_1.qmd
+All 63 reconstructed classifications matched the original
+group labels.
+
+As shown in the figure, there are 23 persistent,
+15 regressive, 9 progressive, and 16 stable samples.
+
+Our main analysis combines the persistent and progressive
+groups, giving 32 dysplastic samples at follow-up, and compares
+them against the 31 regressive or stable samples.
+
+**Cue:** Point to the four group counts, followed by
+the two combined outcome categories. Handoff to Speaker B.
+
+**Note:** These are biopsy samples, not necessarily
+63 independent patients.
 
 :::
+
 
 ## The project workflow makes each decision visible {#s3}
 
