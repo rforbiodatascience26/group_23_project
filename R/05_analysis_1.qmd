@@ -11,13 +11,17 @@ normal (Groups 2 + 4)?
 
 For every gene we fit two linear models:
 
-- Unadjusted: `log2_expr ~ outcome`
-- Adjusted: `log2_expr ~ outcome + baseline_frozen`
+- Unadjusted: log2_expr ~ followup_status
+- Adjusted: log2_expr ~ followup_status + baseline_frozen
 
 The adjusted model asks whether a gene carries information about the
 future course of the lesion beyond how abnormal the tissue already was at
-baseline (persistent lesions were more often dysplastic at baseline, and the
-PCA in `04_describe` shows that expression follows histological grade).
+baseline (lesions dysplastic at follow-up were more often dysplastic at
+baseline, and the
+PCA in 04_describe shows that expression follows histological grade).
+
+This document fits the models and saves the results table. The plots are
+made in 06_analysis_2.qmd, which reads that table.
 
 ## Load libraries and data
 
@@ -25,9 +29,6 @@ PCA in `04_describe` shows that expression follows histological grade).
 library("here")
 library("broom")
 library("tidyverse")
-
-# The RStudio Server has no display: draw PNG files without X11
-options(bitmapType = "cairo")
 
 dat_aug <- read_tsv(
   here("data/03_augmented_data.tsv"),
@@ -62,8 +63,8 @@ dat_aug |>
 
 ## Gene symbol lookup
 
-`03_augment` names the gene columns by Entrez ID only. The symbols are taken
-from `02_clean_expression.tsv`, which holds both identifiers.
+03_augment names the gene columns by Entrez ID only. The symbols are taken
+from 02_clean_expression.tsv, which holds both identifiers.
 
 ```{r}
 gene_lookup <- expr_clean |>
@@ -105,8 +106,8 @@ dat_long |>
 
 ## Fit two linear models per gene
 
-Nest the data per gene, then fit both models with `map()`. We tidy each
-model straight away (`broom::tidy()`) instead of keeping ~40,000 full model
+Nest the data per gene, then fit both models with map(). We tidy each
+model straight away (broom::tidy()) instead of keeping ~40,000 full model
 objects, which would use a lot of memory.
 
 ```{r}
@@ -130,10 +131,11 @@ dat_nested <- dat_long |>
 
 ## Collect the outcome estimates and correct for multiple testing
 
-For each model we keep the `followup_statusDysplastic` term: the difference in mean
-log2 expression between persistent and regressive lesions (log2 fold
-change). P-values are corrected per model with Benjamini-Hochberg (false
-discovery rate), as in the original paper (FDR ≤ 0.05).
+For each model we keep the followup_statusDysplastic term: the
+difference in mean log2 expression between lesions that are dysplastic and
+nondysplastic at follow-up (log2 fold change). P-values are corrected per
+model with Benjamini-Hochberg (false discovery rate), as in the original
+paper (FDR ≤ 0.05).
 
 ```{r}
 de_results <- dat_nested |>
@@ -153,8 +155,8 @@ de_results <- dat_nested |>
   mutate(
     is_significant = q_value <= 0.05,
     direction = case_when(
-      is_significant & estimate > 0 ~ "Higher in persistent",
-      is_significant & estimate < 0 ~ "Higher in regressive",
+      is_significant & estimate > 0 ~ "Higher in dysplastic",
+      is_significant & estimate < 0 ~ "Higher in nondysplastic",
       .default = "Not significant"
     )
   )
@@ -168,8 +170,8 @@ key_numbers <- de_results |>
   summarise(
     n_genes_tested = n(),
     n_significant = sum(is_significant),
-    n_higher_persistent = sum(direction == "Higher in persistent"),
-    n_higher_regressive = sum(direction == "Higher in regressive")
+    n_higher_dysplastic = sum(direction == "Higher in dysplastic"),
+    n_higher_nondysplastic = sum(direction == "Higher in nondysplastic")
   )
 
 key_numbers
@@ -178,199 +180,38 @@ key_numbers
 ## Genes highlighted in the paper
 
 The paper reports PLK1 (cell cycle), DSG3 and JUP (cell adhesion) as higher
-in persistent lesions.
+in lesions that are dysplastic at follow-up.
 
 ```{r}
 key_genes <- c("PLK1", "DSG3", "JUP")
 
 de_results |>
   filter(symbol %in% key_genes) |>
-  dplyr::select(symbol, model, estimate, conf.low, conf.high, p.value, q_value) |>
+  dplyr::select(
+    symbol, model, estimate, conf.low, conf.high, p.value, q_value
+  ) |>
   arrange(symbol, model)
 ```
 
-## Plot 1: volcano plot (unadjusted model)
+## Save the results
 
-```{r}
-volcano_plot <- de_results |>
-  filter(model == "unadjusted") |>
-  ggplot(aes(x = estimate, y = -log10(p.value), colour = direction)) +
-  geom_point(alpha = 0.5, size = 1) +
-  geom_label(
-    data = de_results |>
-      filter(model == "unadjusted", symbol %in% key_genes),
-    aes(label = symbol),
-    colour = "black",
-    size = 3,
-    nudge_y = 0.4
-  ) +
-  scale_colour_manual(
-    values = c(
-      "Higher in persistent" = "firebrick",
-      "Higher in regressive" = "steelblue",
-      "Not significant" = "grey70"
-    )
-  ) +
-  labs(
-    title = "Persistent vs regressive bronchial lesions",
-    x = "log2 fold change (persistent - regressive)",
-    y = "-log10(p-value)",
-    colour = "FDR <= 0.05"
-  ) +
-  theme_minimal()
-
-volcano_plot
-```
-
-## Plot 2: forest plot of the top 20 genes (unadjusted model)
-
-```{r}
-forest_plot <- de_results |>
-  filter(model == "unadjusted", is_significant) |>
-  slice_min(q_value, n = 20) |>
-  ggplot(aes(
-    x = estimate,
-    y = fct_reorder(symbol, estimate),
-    xmin = conf.low,
-    xmax = conf.high,
-    colour = direction
-  )) +
-  geom_vline(xintercept = 0, linetype = "dashed") +
-  geom_errorbarh(height = 0.3) +
-  geom_point() +
-  scale_colour_manual(
-    values = c(
-      "Higher in persistent" = "firebrick",
-      "Higher in regressive" = "steelblue"
-    )
-  ) +
-  labs(
-    title = "Top 20 genes by FDR",
-    x = "log2 fold change with 95% CI",
-    y = NULL,
-    colour = NULL
-  ) +
-  theme_minimal()
-
-forest_plot
-```
-
-## Plot 3: does the effect survive adjustment for baseline grade?
-
-One point per gene. Points on the diagonal keep their effect after
-adjustment; points that move towards zero mainly reflect baseline severity.
-
-```{r}
-adjustment_comparison <- de_results |>
-  dplyr::select(entrez_id, symbol, model, estimate, is_significant) |>
-  pivot_wider(
-    names_from = model,
-    values_from = c(estimate, is_significant)
-  ) |>
-  mutate(
-    significance = case_when(
-      is_significant_unadjusted & is_significant_adjusted ~ "Both models",
-      is_significant_unadjusted ~ "Unadjusted only",
-      is_significant_adjusted ~ "Adjusted only",
-      .default = "Neither"
-    )
-  )
-
-adjustment_comparison |>
-  count(significance)
-
-adjustment_plot <- adjustment_comparison |>
-  ggplot(aes(
-    x = estimate_unadjusted,
-    y = estimate_adjusted,
-    colour = significance
-  )) +
-  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
-  geom_hline(yintercept = 0, colour = "grey50") +
-  geom_vline(xintercept = 0, colour = "grey50") +
-  geom_point(alpha = 0.5, size = 1) +
-  scale_colour_manual(
-    values = c(
-      "Both models" = "darkorange",
-      "Unadjusted only" = "steelblue",
-      "Adjusted only" = "purple",
-      "Neither" = "grey70"
-    )
-  ) +
-  labs(
-    title = "Effect of adjusting for baseline histological grade",
-    x = "log2 fold change, unadjusted",
-    y = "log2 fold change, adjusted for baseline grade",
-    colour = "Significant in"
-  ) +
-  theme_minimal()
-
-adjustment_plot
-```
-
-## Plot 4: the paper's key genes in the four outcome groups
-
-```{r}
-key_gene_plot <- dat_long |>
-  filter(symbol %in% key_genes) |>
-  ggplot(aes(x = outcome_group, y = log2_expr, fill = followup_status)) +
-  geom_boxplot(outlier.shape = NA, alpha = 0.6) +
-  geom_jitter(width = 0.15, size = 1) +
-  facet_wrap(~ symbol, scales = "free_y") +
-  labs(
-    title = "Genes highlighted in the original paper",
-    x = NULL,
-    y = "log2 expression",
-    fill = NULL
-  ) +
-  theme_minimal()
-
-key_gene_plot
-```
-
-## Save results and plots
+One row per gene and model, plus the counts used in the presentation.
 
 ```{r}
 dir.create(here("results"), showWarnings = FALSE)
 
 write_tsv(de_results, here("results/05_de_results.tsv"))
 write_tsv(key_numbers, here("results/05_key_numbers.tsv"))
-
-ggsave(
-  here("results/05_volcano.png"),
-  volcano_plot,
-  width = 8,
-  height = 6,
-  dpi = 300
-)
-ggsave(
-  here("results/05_forest_top20.png"),
-  forest_plot,
-  width = 7,
-  height = 6,
-  dpi = 300
-)
-ggsave(
-  here("results/05_adjusted_vs_unadjusted.png"),
-  adjustment_plot,
-  width = 8,
-  height = 6,
-  dpi = 300
-)
-ggsave(
-  here("results/05_key_genes.png"),
-  key_gene_plot,
-  width = 10,
-  height = 4,
-  dpi = 300
-)
 ```
 
 ## Observations
 
-To be written after running the analysis (or maybe for the final presentation, don't know!):
-
-1.  How many genes are significant in each model, and in which direction?
-2.  How does this compare with the 395 genes reported in the paper?
-3.  Are PLK1, DSG3 and JUP higher in persistent lesions, as in the paper?
-4.  How many genes stay significant after adjusting for baseline grade?
+- Unadjusted model: 3,101 of 19,998 genes are significant (FDR <= 0.05),
+  1,448 higher and 1,653 lower in lesions dysplastic at follow-up.
+- Adjusted for baseline grade: 1,048 genes remain significant (505 higher,
+  543 lower).
+- PLK1, DSG3 and JUP, highlighted in the paper, stay higher in lesions
+  dysplastic at follow-up in both models.
+- We find more genes than the paper (395), likely because we average probes
+  per gene and use one linear model per gene instead of the paper's
+  pipeline.
