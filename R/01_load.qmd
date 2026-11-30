@@ -1,6 +1,8 @@
 ---
-title: "01_load"
-format: html
+title:"01_load.qmd"
+format:
+  html:
+    embed-resources: true
 ---
 
 ## Load libraries
