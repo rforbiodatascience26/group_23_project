@@ -1,7 +1,3 @@
-
-
-# group_23_project
-
 ## Project Contributors
 
 | Student ID | Name | GitHub Username |
@@ -14,12 +10,29 @@
 
 ---
 
-## [Project Title]
+## Baseline gene expression and later bronchial dysplasia (GSE114489)
 
-[summary of the project in a few sentences]
+Bronchial dysplasia is a pre-cancerous change in the airway lining that can
+persist, progress or heal. Using the public dataset from Merrick et al.
+(2018), we ask whether gene expression in a baseline biopsy differs between
+sites that are dysplastic and sites that are non-dysplastic at follow-up
+(32 vs 31 biopsies), and how much of that difference remains after
+accounting for how abnormal the tissue already looked. We fit one linear
+model per gene (19,998 genes), with and without adjustment for the baseline
+histological grade, and compare our results with the original paper.
 
 ## Presentation
-****we will put the link to the presentation here****
+
+[View the presentation](https://raw.githack.com/rforbiodatascience26/group_23_project/main/doc/presentation.html)
+(`doc/presentation.html`, rendered from `doc/presentation.qmd`)
+
+## How to run the project
+
+Render `R/00_all.qmd`. It renders `01_load` to `06_analysis_2` in order,
+saves each report in `results/`, and then renders the presentation. The
+Bioconductor packages `GEOquery`, `Biobase` and
+`hugene10sttranscriptcluster.db` must be installed with
+`BiocManager::install()`.
 
 ---
 
@@ -34,14 +47,61 @@ Information about the data used and related links:
 
 ---
 
-## AI Use Declaration
+## Declaration of AI Use
 
-**Tools:** We used GitHub Copilot, Google Gemini and Claude during this project.
+We used generative AI tools during the project. After discussing it with
+our teaching assistant, we also used AI to help draft parts of the code.
+All AI-assisted code was run, checked and edited by us, and we reviewed the
+code together so that every group member can explain it.
 
-**Purpose:** We used those AI tools to understand the scientific literature, to debug errors when we ran into them, and to brainstorm which plots could be made from the data.
+**Tools**
 
-**Scope:** In the Describe (visualisation) part of the project, Copilot helped us understand what the different columns of the dataset mean, what a gene is, and what dysplasia is. It supported our understanding of the background and did not produce the final analysis for us. For cleaning it helped us to identify the specific package that is suitable to use for the mapping of probes to genes and also for troubleshooting.
+- Claude (Anthropic; Claude Opus models), including Claude Code
+- ChatGPT (OpenAI)
+- GitHub Copilot
+- Google Gemini
 
-**Verification:** We checked the generated answers against the actual data to see whether they made sense. We also checked whether each suggestion added value to our project before we used it.
+**Purpose**
 
-**Impact:** Those AI tools helped us solve issues faster and move past problems when we were stuck. One example was running a teammate's code in our own RStudio, where some statements had been left out of the code even though it ran locally for them. This saved us time and let us spend more of it on the analysis itself.
+- Understanding the paper and the background biology (dysplasia, genes,
+  microarrays)
+- Planning the project structure and checking it against the course FAQ
+  and project description
+- Debugging R, Quarto and Git problems
+- Drafting code, plots, slides and text that we then reviewed and edited
+
+**Scope**
+
+| Part of the project | How AI was used |
+|:--|:--|
+| `01_load`, `02_meta_clean`, `02_expression_clean` | Copilot: choosing the probe-to-gene annotation package; troubleshooting |
+| `03_augment`, `04_describe` | Claude Code: drafting the age-group column and exploratory plots |
+| `05_analysis_1`, `06_analysis_2`, `00_all` | Claude: drafting the per-gene model pipeline (`nest()`, `map()`, `lm()`, `tidy()`), the result plots and the run-all document; tested on test data before running on the real data |
+| `doc/presentation.qmd` | ChatGPT: first template of the Quarto slides; Claude: results and discussion slides and speaker notes |
+| README and Git | Copilot and Claude: wording and Git troubleshooting |
+
+The scientific choices (outcome definition, adjusting for baseline grade,
+averaging probes per gene, comparison with the paper) were decided by the
+group; AI was used to explore and explain the options.
+
+**Verification**
+
+- Every script was run on the real data and the outputs were checked
+  against known facts (63 biopsies, 32 vs 31 per outcome group, all 63
+  groups reconstructed correctly, 19,998 genes).
+- Key results were compared with the paper (direction of PLK1, DSG3 and
+  JUP).
+- Code was checked against the course rules: tidyverse only, no loops,
+  lines of at most 80 characters, numbers in the presentation read from
+  files.
+- AI suggestions that were wrong were corrected, for example factor levels
+  lost when saving to `.tsv` and invalid YAML copied from formatted text.
+
+**Impact**
+
+AI tools made setup, debugging and drafting faster, which left more time
+for the analysis and its interpretation. The structure of the analysis
+code and parts of the presentation were shaped by AI drafts, but every
+result was checked and interpreted by the group. Some AI suggestions
+introduced errors that we only caught by testing, which is why all
+AI-assisted work was verified before use.
