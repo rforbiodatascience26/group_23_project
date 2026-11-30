@@ -5,13 +5,10 @@ format:
     embed-resources: true
 ---
 
-## Load Libraries
 ```{r}
-library(here)
-```
+library("here")
+library("tidyverse")
 
-## Create order of qmd execution
-```{r}
 scripts <- c(
   "01_load.qmd",
   "02_expression_clean.qmd",
@@ -22,17 +19,11 @@ scripts <- c(
   "06_analysis_2.qmd"
 )
 
-dir.create(here("results"), showWarnings = FALSE) #create results directory if it doesn't exist
-```
-
-## Execute each qmd and put rendered html in results file
-```{r}
-for (script in scripts) {
-  status <- system2("quarto", c("render", shQuote(here("R", script))))
-  if (status != 0) stop("Failed at: ", script)
-  
-  html_file <- sub("\\.qmd$", ".html", script)
-  file.rename(here("R", html_file), here("results", html_file))
-}
+# Render each document in order and put its report in results/
+scripts |>
+  walk(~ system2(
+    "quarto",
+    c("render", here("R", .x), "--output-dir", here("results"))
+  ))
 ```
 
