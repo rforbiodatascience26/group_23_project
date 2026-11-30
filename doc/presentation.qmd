@@ -3,7 +3,7 @@ pagetitle: "Baseline expression and later bronchial dysplasia"
 lang: en
 format:
   revealjs:
-    theme: moon
+    theme: white
     css: presentation.css
     embed-resources: true
     html-math-method: plain
@@ -164,52 +164,53 @@ We are Group 23. We examined baseline gene expression and later bronchial dyspla
 Introduction
 :::
 
-::::: {.columns style="margin-top: 0.25em;"}
+::::: {.columns}
 
-:::: {.column style="width: 56%; font-size: 0.9em;"}
+:::: {.column .intro-left width="56%"}
 
 **Bronchial dysplasia can progress to invasive SCC**
 
-<div style="text-align: center; margin: 0.2em 0;">
+<div class="intro-figure">
 <img src="s1_displasia_to_cancer.png"
-     alt="Progression from normal tissue to dysplasia and cancer"
-     style="max-height: 210px; max-width: 100%; width: auto; height: auto; margin: 0;">
+     alt="Progression from normal tissue to dysplasia and cancer">
 </div>
 
-<p style="margin: 0.4em 0 0; line-height: 1.3;">
+<div class="trajectories">
+<p>
 <strong>Possible trajectories:</strong><br>
 Develop dysplasia · Remain dysplastic<br>
 Regress · Remain nondysplastic
 </p>
+</div>
 
 ::::
 
-:::: {.column width="40%"}
+:::: {.column .timeline width="40%"}
 
-::: {.timepoint style="margin: 0; padding: 0.4em 0;"}
+::: {.timepoint}
 
-<p class="subhead" style="margin: 0 0 0.2em;">
+<p class="subhead">
 At baseline
 </p>
 
-<p style="margin: 0;">
+<p>
 Gene expression + histological grade
 </p>
 
 :::
 
-::: {style="text-align: center; font-size: 0.8em; margin: 0.4em 0;"}
+::: {.timeline-gap}
 ↓\
 Mean follow-up: 12.3 months
 :::
 
-::: {.timepoint style="margin: 0; padding: 0.4em 0;"}
+::: {.timepoint}
 
-<p class="subhead" style="margin: 0 0 0.2em;">
+<p class="subhead">
 At follow-up
 </p>
 
-<p style="margin: 0;">
+<p>
 Histological outcome
 </p>
 
@@ -219,7 +220,7 @@ Histological outcome
 
 :::::
 
-::: {.big-question style="margin-top: 0.5em; padding: 0.4em 0.6em; font-size: 1.05em;"}
+::: {.big-question}
 
 Is **baseline gene expression** associated with **future dysplasia status**?
 
@@ -235,27 +236,27 @@ Is **baseline gene expression** associated with **future dysplasia status**?
 Materials and methods
 :::
 
-::::: {.columns style="margin-top: 0.25em;"}
+::::: {.columns}
 
-:::: {.column style="width: 46%; font-size: 0.9em; line-height: 1.25;"}
+:::: {.column .method-steps width="46%"}
 
-<p style="margin: 0 0 0.65em;">
+<p>
 <strong>01 — Data acquisition</strong><br>
 <code>GEOquery</code>: <code>getGEO()</code><br>
 <code>exprs()</code> and <code>pData()</code>
 </p>
 
-<p style="margin: 0 0 0.65em;">
+<p>
 <strong>02 — Variable selection</strong><br>
 Sample IDs, age, cumulative smoking exposure and histological diagnoses
 </p>
 
-<p style="margin: 0 0 0.65em;">
+<p>
 <strong>03 — Data cleaning</strong><br>
 Remove redundant variables, convert data types and check missing values
 </p>
 
-<p style="margin: 0;">
+<p>
 <strong>04 — Group reconstruction</strong><br>
 Reconstruct outcome groups from histological diagnoses and validate against original labels
 </p>
@@ -264,53 +265,41 @@ Reconstruct outcome groups from histological diagnoses and validate against orig
 
 :::: {.column width="50%"}
 
-<p style="margin: 0; text-align: center;">
+<p class="cohort-title">
 <strong>63 bronchial biopsy samples</strong>
 </p>
 
-<div style="text-align: center; margin: 0.2em 0;">
+<div class="cohort-figure">
 <img src="../results/04_group_distribution.png"
-     alt="Distribution of biopsy samples across the four clinical outcome groups"
-     style="max-height: 260px; max-width: 100%; width: auto; height: auto; margin: 0;">
+     alt="Distribution of biopsy samples across the four clinical outcome groups">
 </div>
 
-<p style="text-align: center; font-size: 0.8em; margin: 0; color: #49c8c4;">
-63/63 reconstructed labels matched
+<p class="match-note">
+✓ 63/63 reconstructed labels matched
 </p>
 
 ::::
 
 :::::
 
-<hr style="opacity: 0.3; margin: 0.5em 0;">
+<hr class="divider">
 
-:::: {.columns}
-
-::: {.column style="width: 48%; text-align: center; font-size: 0.85em; line-height: 1.2;"}
-
-<p style="margin: 0;">
-<span style="font-size: 1.8em; color: #49c8c4;">
-<strong>32</strong>
-</span><br>
+<div class="outcome-split">
+<div class="outcome">
+<p>
+<span class="outcome-n warm">32</span><br>
 <strong>Dysplastic at follow-up</strong><br>
-Groups 1 + 3
+<span class="groups">Groups 1 + 3</span>
 </p>
-
-:::
-
-::: {.column style="width: 48%; text-align: center; font-size: 0.85em; line-height: 1.2;"}
-
-<p style="margin: 0;">
-<span style="font-size: 1.8em; color: #49c8c4;">
-<strong>31</strong>
-</span><br>
+</div>
+<div class="outcome">
+<p>
+<span class="outcome-n cool">31</span><br>
 <strong>Nondysplastic at follow-up</strong><br>
-Groups 2 + 4
+<span class="groups">Groups 2 + 4</span>
 </p>
-
-:::
-
-::::
+</div>
+</div>
 
 ::: {.source}
 [GSE114489](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114489) · Team source: `02_meta_clean.qmd` and `04_describe.qmd`
