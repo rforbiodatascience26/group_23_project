@@ -93,14 +93,17 @@ Introduction
 
 :::: {.columns}
 ::: {.column width="62%"}
-
-::: {.big-question}
-Do expression differences persist after accounting for **baseline histological grade**?
 :::
 
-The same bronchial site can remain dysplastic, regress, or develop dysplasia.
+bronchial dysplasia --> invasive squamous cell carcinoma (SCC)
 
-Our focus is the association between baseline gene expression and **histology at follow-up**.
+A specific site in the bronchi can:
+1. develop dysplasia
+2. remain dysplastic 
+3. regress to healthy tissue
+
+::: {.big-question}
+Is *baseline gene expression* a good predictor of *future dysplasia status*?
 
 :::
 ::: {.column width="34%"}
@@ -108,17 +111,13 @@ Our focus is the association between baseline gene expression and **histology at
 ::: {.timepoint}
 <p class="subhead">At baseline</p>
 
-Expression + histological grade
+Expression + histological score
 :::
 
 ::: {.timepoint}
 <p class="subhead">At follow-up</p>
 
 Histological outcome
-:::
-
-::: {.small-note}
-Expression was measured at baseline only. The outcome is dysplasia status.
 :::
 
 :::
@@ -132,7 +131,9 @@ Expression was measured at baseline only. The outcome is dysplasia status.
 
 **Speaker A · 50 seconds**
 
-Bronchial dysplasia is an abnormality in airway tissue that can persist, regress, or develop at a previously nondysplastic site. Merrick and colleagues studied the molecular differences associated with these outcomes. Our question is whether baseline gene expression differs according to later dysplasia status, and whether those differences remain after accounting for the original histological grade. We focus on association within this cohort. We also use the project to demonstrate a reproducible workflow, from clinical text fields and microarray identifiers to interpretable gene-level models. We begin with how the samples and outcome groups were defined.
+Main: Squamous cell carcinoma (SCC) of the lung is a type of non–small cell lung cancer (NSCLC). NSCLC has a higher mortality than the next four tumor types combined. Bronchial dysplasia is the precursor of invasive squamous cell carcinoma and it is not detected by low-dose CT. Merrick and colleagues, the authors of the study we worked with, hypothesized that changes in gene expression that distinguish high risk persistent from low risk regressive bronchial dysplasia could elucidate key cellular activities that mediate progression of lesions to invasive SCC. A specific site in the bronchi can either 1) develop dysplasia, 2) remain dysplastic or 3) regress to healthy tissue. That's the most important part of the study's context. What about the kind of data they produced? Participants underwent bronchoscopy, in which clinicians collected biopsies from a specific bronchial site at the beginning of the study ("baseline"), and later at a follow-up procedure. Samples were used to obtain microarray gene expression and histological data, whereas only histological assessment was performed in follow-up tissue (which served to determine the outcome). We replicated part of the original study's workflow and investigated whether baseline gene expression differs according to later dysplasia status. In this project we developed a reproducible data pipeline, from capture of clinical and demographic data, and microarray identifiers, to interpretable gene-level models. Now, let's talk data...
+
+Extra: Bronchial dysplasia is a pre-cancerous airway lesion. The average follow-up interval of 12.3 months. We focus on association within this cohort. Subsequent question: whether those differences remain after accounting for the original histological grade.
 
 **Cue:** Emphasize baseline measurement versus later outcome. Do not describe this as a validated prediction model.
 
@@ -179,7 +180,7 @@ Groups 2 + 4
 
 **Speaker A · 55 seconds**
 
-The expression measurements come from 63 baseline bronchial biopsies. Each sample has a later histological assessment. There are 23 sites with persistent dysplasia, 15 that regress, nine that develop dysplasia, and 16 that remain nondysplastic. Our main analysis combines persistent and progressive sites, giving 32 samples with dysplasia at follow-up. It compares them with the 31 regressive or stable sites without dysplasia at follow-up. This means the comparison includes both baseline states. It is broader than a comparison restricted to lesions already dysplastic at baseline. These are biopsy samples, so we should also avoid automatically interpreting the number as 63 independent patients.
+We begin with how the samples and outcome groups were defined. The expression measurements come from 63 baseline bronchial biopsies. The researchers classified each bronchial site using a seven-point histological scale, with baseline and follow-up histological assessment. There are 23 sites with persistent dysplasia, 15 that regress, nine that develop dysplasia, and 16 that remain nondysplastic. Our main analysis combines persistent and progressive sites, giving 32 samples with dysplasia at follow-up. It compares them with the 31 regressive or stable sites without dysplasia at follow-up. This means the comparison includes both baseline states. It is broader than a comparison restricted to lesions already dysplastic at baseline. These are biopsy samples, so we should also avoid automatically interpreting the number as 63 independent patients.
 
 **Cue:** Point to the four group counts, then the two combined outcome groups. Handoff to Speaker B.
 
