@@ -1,6 +1,8 @@
 ---
 title: "05_analysis_1"
-format: html
+format:
+  html:
+    embed-resources: true
 ---
 
 ## Aim
