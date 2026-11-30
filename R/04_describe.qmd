@@ -1,6 +1,8 @@
 ---
 title: "04_describe"
-format: html
+format:
+  html:
+    embed-resources: true
 ---
 
 ## Load libraries and data
