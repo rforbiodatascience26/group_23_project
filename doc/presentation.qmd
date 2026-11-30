@@ -90,17 +90,15 @@ We are Group 23. We examined baseline gene expression and later bronchial dyspla
 ::: {.section-label}
 Introduction
 :::
-
 :::: {.columns}
 ::: {.column width="62%"}
 :::
-
 bronchial dysplasia --> invasive squamous cell carcinoma (SCC)
 
-A specific site in the bronchi can:
-1. develop dysplasia
-2. remain dysplastic 
-3. regress to healthy tissue
+A specific site in the bronchi can:\
+1. develop dysplasia\
+2. remain dysplastic\
+3. regress to healthy tissue\
 
 ::: {.big-question}
 Is *baseline gene expression* a good predictor of *future dysplasia status*?
@@ -150,37 +148,33 @@ Extra: Bronchial dysplasia is a pre-cancerous airway lesion. The average follow-
 Materials and methods
 :::
 
-::: {.cohort-table}
-| Baseline status | Dysplastic at follow-up | Nondysplastic at follow-up |
-|:--|:--|:--|
-| **Dysplastic** | **23** · Group 1<br>Persistent | **15** · Group 2<br>Regressive |
-| **Nondysplastic** | **9** · Group 3<br>Progressive | **16** · Group 4<br>Stable nondysplasia |
+::: {.columns}
+metadata retrieved with pData() (GEOquery) had many redundant columns (e.g., submission_data, organism, )
+::: {.column width="40%"}
+**Clinical outcome groups**
+
+**63 biopsy samples**\
+- Group 1: Persistent - 23\
+- Group 2: Regressive - 15\
+- Group 3: Progressive - 9\
+- Group 4: Stable - 16\
 :::
 
-:::: {.columns .cohort-summary}
-::: {.column width="50%"}
-**32** dysplastic at follow-up  
-Groups 1 + 3
+::: {.column width="60%"}
+![Distribution of biopsy samples across the four clinical outcome groups.](../results/04_group_distribution.png){width=100%}
 :::
-::: {.column width="50%"}
-**31** nondysplastic at follow-up  
-Groups 2 + 4
-:::
-::::
 
-::: {.small-note}
-63 baseline biopsy samples. Baseline grades: 1–2 or 4–7. Follow-up grades 1–3 count as nondysplastic in the reconstructed groups.
 :::
 
 ::: {.source}
-[GSE114489](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114489); team source: `02_meta_clean.qmd` and `05_analysis_1.qmd`.
+[GSE114489](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114489); team source: `02_meta_clean.qmd` and `04_describe.qmd`.
 :::
 
 ::: {.notes}
 
 **Speaker A · 55 seconds**
 
-We begin with how the samples and outcome groups were defined. The expression measurements come from 63 baseline bronchial biopsies. The researchers classified each bronchial site using a seven-point histological scale, with baseline and follow-up histological assessment. There are 23 sites with persistent dysplasia, 15 that regress, nine that develop dysplasia, and 16 that remain nondysplastic. Our main analysis combines persistent and progressive sites, giving 32 samples with dysplasia at follow-up. It compares them with the 31 regressive or stable sites without dysplasia at follow-up. This means the comparison includes both baseline states. It is broader than a comparison restricted to lesions already dysplastic at baseline. These are biopsy samples, so we should also avoid automatically interpreting the number as 63 independent patients.
+We begin with how the samples and outcome groups were defined. The expression measurements come from 63 baseline bronchial biopsies. The researchers defined the outcome of each sample using a seven-point histological scale, with baseline and follow-up histological assessment. There are 23 samples with persistent dysplasia, 15 that regress, 9 that develop dysplasia, and 16 that remain nondysplastic. Our main analysis combines persistent and progressive sites, giving 32 samples with dysplasia at follow-up. It compares them with the 31 regressive or stable sites without dysplasia at follow-up. This means the comparison includes both baseline states. It is broader than a comparison restricted to lesions already dysplastic at baseline. These are biopsy samples, so we should also avoid automatically interpreting the number as 63 independent patients.
 
 **Cue:** Point to the four group counts, then the two combined outcome groups. Handoff to Speaker B.
 
