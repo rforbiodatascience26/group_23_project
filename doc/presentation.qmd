@@ -409,6 +409,179 @@ For each gene, the response variable is baseline log-two expression. The first m
 
 :::
 
+## The four groups follow from how histology changed between biopsies {#describe-groups .plot-slide}
+
+::: {.section-label}
+Results
+:::
+
+<!-- Numbers from 04_describe.qmd run on the full pipeline (01 -> 04). -->
+
+:::: {.columns}
+::: {.column width="67%"}
+
+::: {.figure-panel}
+![](../results/04_transition.png){.result-figure fig-alt="Baseline histological grade against follow-up grade. Point size is the number of biopsies; colour is the progression group. A dashed line separates follow-up grades 1-3 from 4-7."}
+:::
+
+:::
+::: {.column width="29%"}
+
+::: {.stat-block}
+[32]{.big-stat .warm}
+
+dysplastic at follow-up
+Persistent + Progressive
+:::
+
+::: {.stat-block}
+[31]{.big-stat .cool}
+
+nondysplastic at follow-up
+Regressive + Stable
+:::
+
+::: {.small-note}
+Grades 4–7 are dysplasia: **above the dashed line** = dysplastic at follow-up. Point size = number of biopsies.
+:::
+
+:::
+::::
+
+::: {.source}
+Team outputs: `04_transition.png` from [`04_describe.qmd`](https://github.com/rforbiodatascience26/group_23_project/blob/main/R/04_describe.qmd); groups rebuilt from the grades in `02_meta_clean.qmd`.
+:::
+
+::: {.notes}
+
+**Vigneswaran · 55 seconds**
+
+**Framing:** The original authors made their figures to answer biological questions. Our first plots have a different job: they build a picture of the dataset itself, so we know what we are modelling before we test genes.
+
+**Graph type:** bubble chart, a scatter plot where point size shows how many biopsies share the same pair of grades.
+
+Each biopsy has a histology grade from one to seven, once at baseline and once at follow-up. Grades four to seven are dysplasia. The groups come only from whether the biopsy was dysplastic at each time point: Persistent stays dysplastic, Regressive goes from dysplastic to normal, Progressive goes from normal to dysplastic, and Stable non-dysplasia stays normal. Everything above the dashed line is dysplastic at follow-up. That is Persistent plus Progressive, 32 biopsies, and that is the outcome we test against the other 31. We did not just trust the labels: we rebuilt the groups from the two grades, and they match GEO for all 63 biopsies.
+
+**Cue:** Point at the dashed line, then at the two counts.
+
+**Sources:**
+
+- https://github.com/rforbiodatascience26/group_23_project/blob/main/R/04_describe.qmd
+- https://github.com/rforbiodatascience26/group_23_project/blob/main/R/02_meta_clean.qmd
+
+:::
+
+## The groups are comparable in age and smoking {#describe-cohort .plot-slide}
+
+::: {.section-label}
+Results
+:::
+
+:::: {.columns}
+::: {.column width="48%"}
+
+::: {.figure-panel style="height: 470px;"}
+![](../results/04_age_vs_smoking.png){.result-figure style="height: 470px;" fig-alt="Age against smoking pack-years for each biopsy, coloured by smoking class, with an upward linear trend line."}
+:::
+
+::: {.stat-block}
+[r = 0.455]{.medium-stat .accent}
+
+age vs pack-years: related, not independent
+:::
+
+:::
+::: {.column width="48%"}
+
+::: {.figure-panel style="height: 470px;"}
+![](../results/04_smoking_by_group.png){.result-figure style="height: 470px;" fig-alt="Number of biopsies in each smoking class within each progression group. Heavy smokers are the largest class in every group."}
+:::
+
+::: {.stat-block}
+[50–61%]{.medium-stat .accent}
+
+heavy smokers in every group; only 2 never-smokers
+:::
+
+:::
+::::
+
+::: {.source}
+Team outputs: `04_age_vs_smoking.png`, `04_smoking_by_group.png` from `04_describe.qmd`. Median age 60–63 years in every group (range 43–77). Smoking classes from pack-years (Giuliano et al.).
+:::
+
+::: {.notes}
+
+**Vigneswaran · 50 seconds**
+
+**Graph types:** left, a scatter plot with a fitted linear regression line and its confidence band; right, a stacked bar chart of counts.
+
+On the left, each point is a biopsy: age against pack-years, which is packs per day times years smoked. Older patients have smoked more pack-years, with a correlation of about 0.45, simply because they have smoked for longer. So age and smoking are not independent variables. On the right is the number of biopsies in each smoking class per group. The groups differ in size, from nine to twenty-three, so compare the mix of colours within each bar rather than the heights. Heavy smokers, more than forty pack-years, make up half or more of every group, and only two patients have never smoked. Age is similar too: the median is 60 to 63 years in every group. So neither age nor smoking explains the expression differences between the groups.
+
+**Cue:** Left plot first, then the right plot. Mention the different group sizes.
+
+**Sources:**
+
+- https://github.com/rforbiodatascience26/group_23_project/blob/main/R/04_describe.qmd
+- https://github.com/rforbiodatascience26/group_23_project/blob/main/R/03_augment.qmd
+
+:::
+
+## Gene expression mainly follows histological grade {#describe-pca .plot-slide}
+
+::: {.section-label}
+Results
+:::
+
+:::: {.columns}
+::: {.column width="67%"}
+
+::: {.figure-panel}
+![](../results/04_pca.png){.result-figure fig-alt="PCA of all genes, PC1 against PC2, coloured by progression group. Persistent biopsies sit mostly at the top of PC2 and Stable non-dysplasia at the bottom."}
+:::
+
+:::
+::: {.column width="29%"}
+
+::: {.stat-block}
+[r = 0.59]{.big-stat .accent}
+
+PC2 vs baseline histological grade
+:::
+
+::: {.stat-block}
+[25.5% · 12.1%]{.medium-stat}
+
+variance explained by PC1 · PC2
+:::
+
+::: {.small-note}
+PCA never sees the groups: colours are added afterwards. PC2 runs from **Persistent** (top) to **Stable non-dysplasia** (bottom).
+:::
+
+:::
+::::
+
+::: {.source}
+Team output: `04_pca.png` from `04_describe.qmd`. `prcomp(scale. = TRUE)` on all ~20,000 gene columns.
+:::
+
+::: {.notes}
+
+**Vigneswaran · 50 seconds**
+
+**Graph type:** PCA score plot, a scatter plot of each biopsy's position on the first two principal components.
+
+PCA condenses all of the roughly 20,000 genes into a few summary axes that capture the biggest differences between biopsies. It never sees the group labels; we coloured the points afterwards. PC1 is the largest pattern, 25.5 percent of the variation, but it does not separate the groups, so it probably reflects differences between patients or processing. PC2, 12.1 percent, does separate them: Persistent sits at the top, Stable non-dysplasia at the bottom, and the other two groups in between. PC2 correlates with the baseline histology grade, r equals 0.59. So the main biological signal in the expression data is how dysplastic the tissue already is, which is why the gene models are also adjusted for baseline grade.
+
+**Cue:** Trace PC2 from top to bottom. Handoff to Speaker D.
+
+**Sources:**
+
+- https://github.com/rforbiodatascience26/group_23_project/blob/main/R/04_describe.qmd
+
+:::
+
 ## 3,101 genes meet the unadjusted FDR threshold {#s7 .plot-slide}
 
 ::: {.section-label}
@@ -422,7 +595,7 @@ Results
 ::: {.column width="67%"}
 
 ::: {.figure-panel}
-![](../results/05_volcano.png){.result-figure fig-alt="Unadjusted volcano plot. Horizontal position is the expression contrast; vertical position is minus log10 of the raw p-value."}
+![](../results/06_volcano.png){.result-figure fig-alt="Unadjusted volcano plot. Horizontal position is the expression contrast; vertical position is minus log10 of the raw p-value."}
 :::
 
 :::
@@ -483,7 +656,7 @@ Results
 ::: {.column width="67%"}
 
 ::: {.figure-panel}
-![](../results/05_adjusted_vs_unadjusted.png){.result-figure fig-alt="Gene effect estimates from the unadjusted and baseline-grade-adjusted models. The diagonal marks unchanged estimates."}
+![](../results/06_adjusted_vs_unadjusted.png){.result-figure fig-alt="Gene effect estimates from the unadjusted and baseline-grade-adjusted models. The diagonal marks unchanged estimates."}
 :::
 
 :::
@@ -540,7 +713,7 @@ Results and biological interpretation
      and symbols PLK1, DSG3, JUP. Boxplots are observed values, not adjusted. -->
 
 ::: {.figure-panel .wide-figure}
-![](../results/05_key_genes.png){.marker-figure fig-alt="Observed baseline expression of DSG3, JUP and PLK1 across the four original groups, with separate y scales."}
+![](../results/06_key_genes.png){.marker-figure fig-alt="Observed baseline expression of DSG3, JUP and PLK1 across the four original groups, with separate y scales."}
 :::
 
 ::: {.marker-table}
