@@ -118,12 +118,14 @@ A reproducible reanalysis of GSE114489
 :::
 
 ::: {.cover-team}
-**Group 23**
-Santiago Makoszay Castañon\
-Theodoros Desiniotis\
-Vigneswaran Sekar\
-Ioannis Thymianidis\
-António Eduardo Gaspar
+<p class="team-name">Group 23</p>
+<div class="team-grid">
+<span>Santiago Makoszay Castañon</span><span class="student-id">s263737</span>
+<span>Theodoros Desiniotis</span><span class="student-id">s263481</span>
+<span>Vigneswaran Sekar</span><span class="student-id">s252698</span>
+<span>Ioannis Thymianidis</span><span class="student-id">s263496</span>
+<span>António Eduardo Gaspar</span><span class="student-id">s263504</span>
+</div>
 :::
 
 ::: {.source}

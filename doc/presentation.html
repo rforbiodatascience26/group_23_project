@@ -771,6 +771,13 @@ font-style: italic; font-size: 36px; color: var(--deck-muted); line-height: 1.3;
 .reveal .cover-team strong { font-size: 26px; color: var(--deck-accent);
 text-transform: uppercase; letter-spacing: 0.1em; }
 .reveal .cover .source { font-size: 17px; }
+.reveal .cover-team .team-name { margin: 0 0 10px; font-size: 26px; font-weight: 700;
+color: var(--deck-accent); text-transform: uppercase; letter-spacing: 0.1em; }
+.reveal .cover-team .team-grid { display: grid; grid-template-columns: max-content max-content;
+column-gap: 28px; row-gap: 2px; align-items: baseline; }
+.reveal .cover-team .team-grid > p { display: contents; } 
+.reveal .cover-team .student-id { font-family: var(--font-mono);
+font-size: 18px; color: var(--deck-faint); letter-spacing: 0.02em; }
 
 .reveal .intro-left { font-size: 0.9em; }
 .reveal .intro-figure { text-align: center; margin: 14px 0 10px; }
@@ -1482,11 +1489,12 @@ The footer text "Group 23 · R for Bio Data Science" is set in presentation.css.
 
 </div>
 <div class="cover-team">
-<p><strong>Group 23</strong> Santiago Makoszay Castañon<br>
-Theodoros Desiniotis<br>
-Vigneswaran Sekar<br>
-Ioannis Thymianidis<br>
-António Eduardo Gaspar</p>
+<p class="team-name">
+Group 23
+</p>
+<div class="team-grid">
+<p><span>Santiago Makoszay Castañon</span><span class="student-id">s263737</span> <span>Theodoros Desiniotis</span><span class="student-id">s263481</span> <span>Vigneswaran Sekar</span><span class="student-id">s252698</span> <span>Ioannis Thymianidis</span><span class="student-id">s263496</span> <span>António Eduardo Gaspar</span><span class="student-id">s263504</span></p>
+</div>
 </div>
 <div class="source">
 <p>Based on <a href="https://doi.org/10.1158/0008-5472.CAN-17-3822">Merrick et al., Cancer Research (2018)</a>.</p>

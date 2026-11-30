@@ -249,6 +249,13 @@
 .reveal .cover-team strong { font-size: 26px; color: var(--deck-accent);
   text-transform: uppercase; letter-spacing: 0.1em; }
 .reveal .cover .source { font-size: 17px; }
+.reveal .cover-team .team-name { margin: 0 0 10px; font-size: 26px; font-weight: 700;
+  color: var(--deck-accent); text-transform: uppercase; letter-spacing: 0.1em; }
+.reveal .cover-team .team-grid { display: grid; grid-template-columns: max-content max-content;
+  column-gap: 28px; row-gap: 2px; align-items: baseline; }
+.reveal .cover-team .team-grid > p { display: contents; }  /* pandoc wraps the spans in a <p> */
+.reveal .cover-team .student-id { font-family: var(--font-mono);
+  font-size: 18px; color: var(--deck-faint); letter-spacing: 0.02em; }
 
 /* ---- Slide 1: introduction ---------------------------------------- */
 .reveal .intro-left { font-size: 0.9em; }
