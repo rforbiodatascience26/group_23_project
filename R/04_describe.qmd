@@ -153,6 +153,46 @@ smoking_genes_plot <- dat_aug |>
 smoking_genes_plot
 ```
 
+## 8. Group distribution bar chart
+
+```{r}
+# Define a color palette and descriptive group labels.
+
+group_colors <- c(
+  "Group 1" = "#D55E00",
+  "Group 2" = "#0072B2",
+  "Group 3" = "#CC79A7",
+  "Group 4" = "#009E73"
+)
+
+group_labels <- c(
+  "Group 1" = "Persistent",
+  "Group 2" = "Regressive",
+  "Group 3" = "Progressive",
+  "Group 4" = "Stable"
+)
+
+# Summarize the data and build the plot. Use count() to generate a smaller summary table from 02_clean_metadata.
+metadata_clean <- read_tsv(here("data", "02_clean_metadata.tsv"))
+                           
+group_distribution_chart <- metadata_clean |>
+  count(outcome_group, name = "n_samples") |>
+  mutate(percentage = 100 * n_samples / sum(n_samples)) |>
+  ggplot(
+    aes(
+      x = outcome_group,
+      y = n_samples,
+      fill = outcome_group
+    )
+  ) +
+  geom_col(width = 0.7) +
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.15))
+  )
+
+group_distribution_chart
+```
+
 ## Save plots
 
 ```{r}
@@ -165,6 +205,7 @@ ggsave(here("results/04_smoking_by_group.png"), smoking_plot, width = 8, height 
 ggsave(here("results/04_pca.png"), pca_plot, width = 8, height = 6, dpi = 300)
 ggsave(here("results/04_marker_genes.png"), marker_genes_plot, width = 9, height = 6, dpi = 300)
 ggsave(here("results/04_smoking_genes.png"), smoking_genes_plot, width = 8, height = 6, dpi = 300)
+ggsave(here("results/04_group_distribution.png"), group_distribution_chart, width = 8, height = 6, dpi = 300)
 ```
 
 ## Observations
