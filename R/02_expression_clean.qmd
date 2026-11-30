@@ -51,6 +51,12 @@ probe_map <- AnnotationDbi::select(
   filter(!is.na(ENTREZ_ID)) |> 
   distinct(probeID, .keep_all = TRUE) 
 
+total_probes <- nrow(expr_clean) #chek the number of total non-duplicate probes
+maped_probes <- nrow(probe_map) #check the number of mapped probes
+droped_probes <- total_probes - maped_probes
+
+droped_probes
+
 ```
 
 ```{r}
