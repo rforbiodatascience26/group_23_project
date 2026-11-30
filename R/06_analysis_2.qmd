@@ -1,0 +1,264 @@
+---
+title: "06_analysis_2"
+format: html
+---
+
+## Aim
+
+Visualise the per-gene models from `05_analysis_1`: which genes differ
+between lesions dysplastic and nondysplastic at follow-up, and how much of
+that difference survives adjustment for the baseline histological grade.
+
+This document only reads saved files, so it runs on its own and the plots
+can be changed without fitting the ~40,000 models again.
+
+## Load libraries and data
+
+```{r}
+library("here")
+library("tidyverse")
+
+# The RStudio Server has no display: draw PNG files without X11
+options(bitmapType = "cairo")
+
+de_results <- read_tsv(
+  here("results/05_de_results.tsv"),
+  show_col_types = FALSE
+) |>
+  mutate(entrez_id = as.character(entrez_id))
+
+dat_aug <- read_tsv(
+  here("data/03_augmented_data.tsv"),
+  show_col_types = FALSE
+)
+```
+
+## The paper's key genes
+
+The paper reports PLK1, DSG3 and JUP (cell adhesion) as higher
+in lesions that are dysplastic at follow-up. For plot 4 we need their
+expression in every biopsy, so we take their columns from the augmented
+data. Gene columns are named by Entrez ID, so the symbols come from
+`de_results`.
+
+```{r}
+key_genes <- c("PLK1", "DSG3", "JUP")
+
+key_gene_ids <- de_results |>
+  filter(symbol %in% key_genes) |>
+  distinct(entrez_id, symbol)
+
+key_gene_long <- dat_aug |>
+  dplyr::select(
+    sample_id,
+    outcome_group,
+    followup_status,
+    all_of(key_gene_ids |> pull(entrez_id))
+  ) |>
+  pivot_longer(
+    cols = -c(sample_id, outcome_group, followup_status),
+    names_to = "entrez_id",
+    values_to = "log2_expr"
+  ) |>
+  left_join(key_gene_ids, by = "entrez_id") |>
+  mutate(followup_status = factor(
+    followup_status,
+    levels = c("Nondysplastic", "Dysplastic")
+  ))
+
+# Check: 3 genes x 63 biopsies
+key_gene_long |>
+  count(symbol)
+```
+
+## Plot 1: volcano plot (unadjusted model)
+
+```{r}
+volcano_plot <- de_results |>
+  filter(model == "unadjusted") |>
+  ggplot(aes(x = estimate, y = -log10(p.value), colour = direction)) +
+  geom_point(alpha = 0.5, size = 1) +
+  geom_label(
+    data = de_results |>
+      filter(model == "unadjusted", symbol %in% key_genes),
+    aes(label = symbol),
+    colour = "black",
+    size = 5,
+    nudge_y = 0.4
+  ) +
+  scale_colour_manual(
+    values = c(
+      "Higher in dysplastic" = "firebrick",
+      "Higher in nondysplastic" = "steelblue",
+      "Not significant" = "grey70"
+    )
+  ) +
+  labs(
+    title = "Dysplastic vs nondysplastic at follow-up (unadjusted)",
+    x = "log2 fold change (dysplastic - nondysplastic)",
+    y = "-log10(p-value)",
+    colour = "FDR <= 0.05"
+  ) +
+  theme_minimal(base_size = 16)
+
+volcano_plot
+```
+
+## Plot 2: forest plot of the top 20 genes (unadjusted model)
+
+```{r}
+forest_plot <- de_results |>
+  filter(model == "unadjusted", is_significant) |>
+  slice_min(q_value, n = 20) |>
+  ggplot(aes(
+    x = estimate,
+    y = fct_reorder(symbol, estimate),
+    xmin = conf.low,
+    xmax = conf.high,
+    colour = direction
+  )) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  geom_errorbarh(height = 0.3) +
+  geom_point() +
+  scale_colour_manual(
+    values = c(
+      "Higher in dysplastic" = "firebrick",
+      "Higher in nondysplastic" = "steelblue"
+    )
+  ) +
+  labs(
+    title = "Top 20 genes by FDR",
+    x = "log2 fold change with 95% CI",
+    y = NULL,
+    colour = NULL
+  ) +
+  theme_minimal(base_size = 16)
+
+forest_plot
+```
+
+## Plot 3: does the effect survive adjustment for baseline grade?
+
+One point per gene. Points on the diagonal keep their effect after
+adjustment; points that move towards zero mainly reflect baseline severity.
+
+```{r}
+adjustment_comparison <- de_results |>
+  dplyr::select(entrez_id, symbol, model, estimate, is_significant) |>
+  pivot_wider(
+    names_from = model,
+    values_from = c(estimate, is_significant)
+  ) |>
+  mutate(
+    significance = case_when(
+      is_significant_unadjusted & is_significant_adjusted ~ "Both models",
+      is_significant_unadjusted ~ "Unadjusted only",
+      is_significant_adjusted ~ "Adjusted only",
+      .default = "Neither"
+    )
+  )
+
+adjustment_comparison |>
+  count(significance)
+
+adjustment_plot <- adjustment_comparison |>
+  ggplot(aes(
+    x = estimate_unadjusted,
+    y = estimate_adjusted,
+    colour = significance
+  )) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  geom_vline(xintercept = 0, colour = "grey50") +
+  geom_point(alpha = 0.5, size = 1) +
+  scale_colour_manual(
+    values = c(
+      "Both models" = "darkorange",
+      "Unadjusted only" = "steelblue",
+      "Adjusted only" = "purple",
+      "Neither" = "grey70"
+    )
+  ) +
+  labs(
+    title = "Effect of adjusting for baseline histological grade",
+    x = "log2 fold change, unadjusted",
+    y = "log2 fold change, adjusted for baseline grade",
+    colour = "Significant in"
+  ) +
+  theme_minimal(base_size = 16)
+
+adjustment_plot
+```
+
+## Plot 4: the paper's key genes in the four outcome groups
+
+```{r}
+key_gene_plot <- key_gene_long |>
+  ggplot(aes(x = outcome_group, y = log2_expr, fill = followup_status)) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.6) +
+  geom_jitter(width = 0.15, size = 1) +
+  facet_wrap(~ symbol, scales = "free_y") +
+  scale_x_discrete(labels = ~ str_remove(.x, "Group ")) +
+  labs(
+    title = "Genes highlighted in the original paper",
+    x = "Group",
+    y = "log2 expression",
+    fill = NULL
+  ) +
+  theme_minimal(base_size = 16)
+
+key_gene_plot
+```
+
+## Save the plots
+
+```{r}
+dir.create(here("results"), showWarnings = FALSE)
+
+ggsave(
+  here("results/06_volcano.png"),
+  volcano_plot,
+  width = 8,
+  height = 6,
+  dpi = 300,
+  bg = "white"
+)
+ggsave(
+  here("results/06_forest_top20.png"),
+  forest_plot,
+  width = 7,
+  height = 6,
+  dpi = 300,
+  bg = "white"
+)
+ggsave(
+  here("results/06_adjusted_vs_unadjusted.png"),
+  adjustment_plot,
+  width = 8,
+  height = 6,
+  dpi = 300,
+  bg = "white"
+)
+ggsave(
+  here("results/06_key_genes.png"),
+  key_gene_plot,
+  width = 10,
+  height = 4,
+  dpi = 300,
+  bg = "white"
+)
+```
+
+## Observations
+
+- Volcano plot: the significant genes split into a red group (higher in
+  dysplastic) and a blue group (higher in nondysplastic); PLK1, DSG3 and JUP
+  are on the red side.
+- Forest plot: the 20 strongest genes are all higher in dysplastic lesions,
+  and none of their 95% confidence intervals crosses zero.
+- Adjusted vs unadjusted: after adjustment the significant effects shrink
+  towards zero (median about 20%), but no significant gene changes
+  direction. Part of the signal reflects how abnormal the tissue already
+  was, but not all of it.
+- Key genes: all three are highest in Group 1 (persistent) and lowest in
+  Group 4 (stable non-dysplasia).

@@ -11,17 +11,17 @@ normal (Groups 2 + 4)?
 
 For every gene we fit two linear models:
 
-- Unadjusted: log2_expr ~ followup_status
-- Adjusted: log2_expr ~ followup_status + baseline_frozen
+- Unadjusted: `log2_expr ~ followup_status`
+- Adjusted: `log2_expr ~ followup_status + baseline_frozen`
 
 The adjusted model asks whether a gene carries information about the
 future course of the lesion beyond how abnormal the tissue already was at
 baseline (lesions dysplastic at follow-up were more often dysplastic at
 baseline, and the
-PCA in 04_describe shows that expression follows histological grade).
+PCA in `04_describe` shows that expression follows histological grade).
 
 This document fits the models and saves the results table. The plots are
-made in 06_analysis_2.qmd, which reads that table.
+made in `06_analysis_2.qmd`, which reads that table.
 
 ## Load libraries and data
 
@@ -63,8 +63,8 @@ dat_aug |>
 
 ## Gene symbol lookup
 
-03_augment names the gene columns by Entrez ID only. The symbols are taken
-from 02_clean_expression.tsv, which holds both identifiers.
+`03_augment` names the gene columns by Entrez ID only. The symbols are taken
+from `02_clean_expression.tsv`, which holds both identifiers.
 
 ```{r}
 gene_lookup <- expr_clean |>
@@ -106,8 +106,8 @@ dat_long |>
 
 ## Fit two linear models per gene
 
-Nest the data per gene, then fit both models with map(). We tidy each
-model straight away (broom::tidy()) instead of keeping ~40,000 full model
+Nest the data per gene, then fit both models with `map()`. We tidy each
+model straight away (`broom::tidy()`) instead of keeping ~40,000 full model
 objects, which would use a lot of memory.
 
 ```{r}
@@ -131,7 +131,7 @@ dat_nested <- dat_long |>
 
 ## Collect the outcome estimates and correct for multiple testing
 
-For each model we keep the followup_statusDysplastic term: the
+For each model we keep the `followup_statusDysplastic` term: the
 difference in mean log2 expression between lesions that are dysplastic and
 nondysplastic at follow-up (log2 fold change). P-values are corrected per
 model with Benjamini-Hochberg (false discovery rate), as in the original
