@@ -6,3 +6,7 @@
 ##ignore for our project##
 data/
 /.quarto/
+
+#Ignore the helper output
+*_files/
+R/*.html

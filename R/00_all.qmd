@@ -1,0 +1,29 @@
+---
+title: "00_all"
+format: 
+  html:
+    embed-resources: true
+---
+
+```{r}
+library("here")
+library("tidyverse")
+
+scripts <- c(
+  "01_load.qmd",
+  "02_expression_clean.qmd",
+  "02_meta_clean.qmd",
+  "03_augment.qmd",
+  "04_describe.qmd",
+  "05_analysis_1.qmd",
+  "06_analysis_2.qmd"
+)
+
+# Render each document in order and put its report in results/
+scripts |>
+  walk(~ system2(
+    "quarto",
+    c("render", here("R", .x), "--output-dir", here("results"))
+  ))
+```
+
