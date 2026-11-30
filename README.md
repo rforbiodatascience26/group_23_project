@@ -46,6 +46,16 @@ Information about the data used and related links:
 * **Original paper:** https://aacrjournals.org/cancerres/article/78/17/4971/657524/Altered-Cell-Cycle-Control-Inflammation-and
 
 ---
+## Packages Used
+The following R packages were used:
+
+- `tidyverse`
+- `here`
+- `broom`
+- `GEOquery`
+- `Biobase`
+- `hugene10sttranscriptcluster.db`
+- `AnnotationDbi`
 
 ## Declaration of AI Use
 
