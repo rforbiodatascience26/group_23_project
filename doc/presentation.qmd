@@ -158,155 +158,155 @@ We are Group 23. We examined baseline gene expression and later bronchial dyspla
 
 :::
 
-
-## Can gene expression tell us something we cannot see through the microscope? {#s1 .smaller}
+## Can gene expression reveal what histology cannot? {#s1 .smaller .nostretch}
 
 ::: {.section-label}
 Introduction
 :::
 
-::::: {.columns}
+::::: {.columns style="margin-top: 0.25em;"}
 
-:::: {.column width="58%"}
+:::: {.column width="56%" style="font-size: 0.9em;"}
 
-**Bronchial dysplasia → invasive squamous cell carcinoma (SCC)**
+**Bronchial dysplasia can progress to invasive SCC**
 
-![](s1_displasia_to_cancer.png){width=95% fig-align="center"}
+<div style="text-align: center; margin: 0.2em 0;">
+<img src="s1_displasia_to_cancer.png"
+     alt="Progression from normal tissue to dysplasia and cancer"
+     style="max-height: 210px; max-width: 100%; width: auto; height: auto; margin: 0;">
+</div>
 
-A bronchial site can:
-
-- Develop dysplasia
-- Remain dysplastic
-- Regress to a nondysplastic state
-- Remain nondysplastic
+<p style="margin: 0.4em 0 0; line-height: 1.3;">
+<strong>Possible trajectories:</strong><br>
+Develop dysplasia · Remain dysplastic<br>
+Regress · Remain nondysplastic
+</p>
 
 ::::
 
-:::: {.column width="38%"}
+:::: {.column width="40%"}
 
-::: {.timepoint}
-<p class="subhead">At baseline</p>
+::: {.timepoint style="margin: 0; padding: 0.4em 0;"}
 
+<p class="subhead" style="margin: 0 0 0.2em;">
+At baseline
+</p>
+
+<p style="margin: 0;">
 Gene expression + histological grade
+</p>
+
 :::
 
-::: {style="text-align: center; font-size: 0.8em; margin: 0.3em 0;"}
+::: {style="text-align: center; font-size: 0.8em; margin: 0.4em 0;"}
 ↓\
 Mean follow-up: 12.3 months
 :::
 
-::: {.timepoint}
-<p class="subhead">At follow-up</p>
+::: {.timepoint style="margin: 0; padding: 0.4em 0;"}
 
+<p class="subhead" style="margin: 0 0 0.2em;">
+At follow-up
+</p>
+
+<p style="margin: 0;">
 Histological outcome
+</p>
+
 :::
 
 ::::
 
 :::::
 
-::: {.big-question}
+::: {.big-question style="margin-top: 0.5em; padding: 0.4em 0.6em; font-size: 1.05em;"}
+
 Is **baseline gene expression** associated with **future dysplasia status**?
+
 :::
 
 ::: {.source}
 [Merrick et al. (2018)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6147150/) · [GEO GSE114489](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114489) · [Illustration source](https://nhoreviveresearch.com/blogs/low-grade-vs-high-grade-dysplasia-guide/)
 :::
 
-::: {.notes}
-
-**Speaker A · 50–60 seconds**
-
-Bronchial dysplasia is a precancerous lesion that can precede
-invasive squamous cell carcinoma of the lung.
-
-However, not all bronchial sites follow the same trajectory.
-Some develop dysplasia, some remain dysplastic, and others
-regress or remain nondysplastic.
-
-Merrick and colleagues investigated whether gene expression
-differences could help explain these different outcomes.
-
-Participants underwent bronchoscopy at baseline and again
-at follow-up. At baseline, researchers obtained microarray
-gene expression measurements and histological diagnoses.
-At follow-up, histology was used to determine the outcome.
-
-In our project, we partially reproduced their analytical
-workflow and investigated whether baseline gene expression
-is associated with future dysplasia status.
-
-**Cue:** Emphasize baseline measurements versus later outcomes.
-Do not describe this as a clinically validated prediction model.
-
-:::
-
-
-## Import datasets and tidy metadata {#s2 .smaller}
+## Import datasets and tidy metadata {#s2 .smaller .nostretch}
 
 ::: {.section-label}
 Materials and methods
 :::
 
-::::: {.columns}
+::::: {.columns style="margin-top: 0.25em;"}
 
-:::: {.column width="43%"}
+:::: {.column width="46%" style="font-size: 0.9em; line-height: 1.25;"}
 
-**01 — Data acquisition**
+<p style="margin: 0 0 0.65em;">
+<strong>01 — Data acquisition</strong><br>
+<code>GEOquery</code>: <code>getGEO()</code><br>
+<code>exprs()</code> and <code>pData()</code>
+</p>
 
-- `GEOquery`: `getGEO()`
-- `exprs()` and `pData()`
+<p style="margin: 0 0 0.65em;">
+<strong>02 — Variable selection</strong><br>
+Sample IDs, age, cumulative smoking exposure and histological diagnoses
+</p>
 
-**02 — Variable selection**
+<p style="margin: 0 0 0.65em;">
+<strong>03 — Data cleaning</strong><br>
+Remove redundant variables, convert data types and check missing values
+</p>
 
-- Sample identifiers
-- Age and cumulative smoking exposure
-- Histological diagnoses
-
-**03 — Data cleaning**
-
-- Remove redundant variables
-- Convert data types
-- Check missing values
-
-**04 — Group reconstruction**
-
-- Baseline and follow-up diagnoses
-- Validate against original group labels
+<p style="margin: 0;">
+<strong>04 — Group reconstruction</strong><br>
+Reconstruct outcome groups from histological diagnoses and validate against original labels
+</p>
 
 ::::
 
-:::: {.column width="53%"}
+:::: {.column width="50%"}
 
-**63 bronchial biopsy samples**
+<p style="margin: 0; text-align: center;">
+<strong>63 bronchial biopsy samples</strong>
+</p>
 
-![](../results/04_group_distribution.png){width=100% fig-align="center"}
+<div style="text-align: center; margin: 0.2em 0;">
+<img src="../results/04_group_distribution.png"
+     alt="Distribution of biopsy samples across the four clinical outcome groups"
+     style="max-height: 260px; max-width: 100%; width: auto; height: auto; margin: 0;">
+</div>
 
-::: {style="text-align: center; font-size: 0.8em;"}
-All 63 reconstructed group labels matched the original classifications.
-:::
+<p style="text-align: center; font-size: 0.8em; margin: 0; color: #49c8c4;">
+63/63 reconstructed labels matched
+</p>
 
 ::::
 
 :::::
 
+<hr style="opacity: 0.3; margin: 0.5em 0;">
+
 :::: {.columns}
 
-::: {.column width="48%" style="text-align: center;"}
+::: {.column width="48%" style="text-align: center; font-size: 0.85em; line-height: 1.2;"}
 
-[**32**]{style="font-size: 1.8em; color: #69d6c6;"}
-
-**Dysplastic at follow-up**\
+<p style="margin: 0;">
+<span style="font-size: 1.8em; color: #49c8c4;">
+<strong>32</strong>
+</span><br>
+<strong>Dysplastic at follow-up</strong><br>
 Groups 1 + 3
+</p>
 
 :::
 
-::: {.column width="48%" style="text-align: center;"}
+::: {.column width="48%" style="text-align: center; font-size: 0.85em; line-height: 1.2;"}
 
-[**31**]{style="font-size: 1.8em; color: #69d6c6;"}
-
-**Nondysplastic at follow-up**\
+<p style="margin: 0;">
+<span style="font-size: 1.8em; color: #49c8c4;">
+<strong>31</strong>
+</span><br>
+<strong>Nondysplastic at follow-up</strong><br>
 Groups 2 + 4
+</p>
 
 :::
 
@@ -315,42 +315,6 @@ Groups 2 + 4
 ::: {.source}
 [GSE114489](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114489) · Team source: `02_meta_clean.qmd` and `04_describe.qmd`
 :::
-
-::: {.notes}
-
-**Speaker A · 55–60 seconds**
-
-We retrieved the processed expression and clinical metadata
-using GEOquery.
-
-The original metadata contained many redundant variables,
-so we selected the relevant clinical characteristics:
-sample identifiers, age, cumulative smoking exposure,
-and histological diagnoses.
-
-We converted character strings into appropriate data types,
-checked for missing values, and independently reconstructed
-the four outcome groups using baseline and follow-up
-histological grades.
-
-All 63 reconstructed classifications matched the original
-group labels.
-
-As shown in the figure, there are 23 persistent,
-15 regressive, 9 progressive, and 16 stable samples.
-
-Our main analysis combines the persistent and progressive
-groups, giving 32 dysplastic samples at follow-up, and compares
-them against the 31 regressive or stable samples.
-
-**Cue:** Point to the four group counts, followed by
-the two combined outcome categories. Handoff to Speaker B.
-
-**Note:** These are biopsy samples, not necessarily
-63 independent patients.
-
-:::
-
 
 ## The project workflow makes each decision visible {#s3}
 
