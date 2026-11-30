@@ -1,6 +1,8 @@
 ---
 title: "03_augment"
-format: html
+format:
+  html:
+    embed-resources: true
 ---
 ## Load libraries and data
 ```{r}
