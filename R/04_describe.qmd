@@ -9,6 +9,8 @@ format: html
 library("here")
 library("tidyverse")
 
+options(bitmapType = "cairo")
+
 dat_aug <- read_tsv(here("data/03_augmented_data.tsv"), show_col_types = FALSE)
 ```
 
@@ -33,7 +35,7 @@ dat_aug <- dat_aug |>
 Bigger points mean more biopsies. Grades 4–7 are dysplasia, so the dashed line separates dysplastic (above) from nondysplastic (below) follow-up biopsies.
 
 ```{r}
-dat_aug |>
+transition_plot <- dat_aug |>
   count(progression_status, baseline_frozen, followup) |>
   ggplot(aes(x = baseline_frozen, y = followup, colour = progression_status)) +
   geom_point(aes(size = n)) +
@@ -45,18 +47,22 @@ dat_aug |>
     colour = NULL,
     size = "Biopsies"
   )
+
+transition_plot
 ```
 
 ## 2. Age distribution
 
 ```{r}
-ggplot(dat_aug, aes(x = age)) +
+age_plot <- ggplot(dat_aug, aes(x = age)) +
   geom_bar(fill = "cadetblue3") +
   labs(
     title = "Age distribution",
     x = "Age (years)",
     y = "Count"
   )
+
+age_plot
 ```
 
 ## 3. Are age and smoking related?
@@ -67,7 +73,7 @@ dat_aug |>
 ```
 
 ```{r}
-ggplot(dat_aug, aes(x = age, y = smoking_pack_years)) +
+age_smoking_plot <- ggplot(dat_aug, aes(x = age, y = smoking_pack_years)) +
   geom_point(aes(colour = smoking_exposure)) +
   geom_smooth(method = "lm") +
   labs(
@@ -76,14 +82,18 @@ ggplot(dat_aug, aes(x = age, y = smoking_pack_years)) +
     y = "Pack-years",
     colour = NULL
   )
+
+age_smoking_plot
 ```
 
 ## 4. Is smoking balanced across the progression groups?
 
 ```{r}
-ggplot(dat_aug, aes(x = progression_status, fill = smoking_exposure)) +
+smoking_plot <- ggplot(dat_aug, aes(x = progression_status, fill = smoking_exposure)) +
   geom_bar() +
   labs(title = "Smoking class within each progression group", x = NULL, y = "Count", fill = NULL)
+
+smoking_plot
 ```
 
 ## 5. PCA
@@ -106,9 +116,11 @@ pca_data |>
 ```
 
 ```{r}
-ggplot(pca_data, aes(x = PC1, y = PC2, colour = progression_status)) +
+pca_plot <- ggplot(pca_data, aes(x = PC1, y = PC2, colour = progression_status)) +
   geom_point() +
   labs(title = "PCA of all genes", colour = NULL)
+
+pca_plot
 ```
 
 ## 6. Marker genes by progression group
@@ -116,12 +128,14 @@ ggplot(pca_data, aes(x = PC1, y = PC2, colour = progression_status)) +
 **MKI67** and **TOP2A**: cell division. **KRT6A**: squamous cells (dysplasia). **FOXJ1**: ciliated cells (normal airway).
 
 ```{r}
-dat_aug |>
+marker_genes_plot <- dat_aug |>
   dplyr::select(progression_status, MKI67 = "4288", TOP2A = "7153", FOXJ1 = "2302", KRT6A = "3853") |>
   pivot_longer(cols = -progression_status, names_to = "gene", values_to = "expression") |>
   ggplot(aes(x = gene, y = expression, fill = progression_status)) +
   geom_boxplot() +
   labs(title = "Marker genes by progression group", x = NULL, y = "log2 expression", fill = NULL)
+
+marker_genes_plot
 ```
 
 ## 7. Smoking-related genes by smoking class
@@ -129,12 +143,28 @@ dat_aug |>
 **CYP1B1**: switched on by cigarette smoke. **SCGB1A1**: made by protective club cells, which are lost in smokers.
 
 ```{r}
-dat_aug |>
+smoking_genes_plot <- dat_aug |>
   dplyr::select(smoking_exposure, CYP1B1 = "1545", SCGB1A1 = "7356") |>
   pivot_longer(cols = -smoking_exposure, names_to = "gene", values_to = "expression") |>
   ggplot(aes(x = gene, y = expression, fill = smoking_exposure)) +
   geom_boxplot() +
   labs(title = "Smoking-related genes by smoking class", x = NULL, y = "log2 expression", fill = NULL)
+
+smoking_genes_plot
+```
+
+## Save plots
+
+```{r}
+dir.create(here("results"), showWarnings = FALSE)
+
+ggsave(here("results/04_transition.png"), transition_plot, width = 8, height = 6, dpi = 300)
+ggsave(here("results/04_age.png"), age_plot, width = 8, height = 6, dpi = 300)
+ggsave(here("results/04_age_vs_smoking.png"), age_smoking_plot, width = 8, height = 6, dpi = 300)
+ggsave(here("results/04_smoking_by_group.png"), smoking_plot, width = 8, height = 6, dpi = 300)
+ggsave(here("results/04_pca.png"), pca_plot, width = 8, height = 6, dpi = 300)
+ggsave(here("results/04_marker_genes.png"), marker_genes_plot, width = 9, height = 6, dpi = 300)
+ggsave(here("results/04_smoking_genes.png"), smoking_genes_plot, width = 8, height = 6, dpi = 300)
 ```
 
 ## Observations
