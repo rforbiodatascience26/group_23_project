@@ -1,0 +1,36 @@
+---
+title: "00_all"
+format: html
+---
+
+## Load Libraries
+```{r}
+library(here)
+```
+
+## Create order of qmd execution
+```{r}
+scripts <- c(
+  "01_load.qmd",
+  "02_expression_clean.qmd",
+  "02_meta_clean.qmd",
+  "03_augment.qmd",
+  "04_describe.qmd",
+  "05_analysis_1.qmd",
+  "06_analysis_2.qmd"
+)
+
+dir.create(here("results"), showWarnings = FALSE) #create results directory if it doesn't exist
+```
+
+## Execute each qmd and put rendered html in results file
+```{r}
+for (script in scripts) {
+  status <- system2("quarto", c("render", shQuote(here("R", script))))
+  if (status != 0) stop("Failed at: ", script)
+  
+  html_file <- sub("\\.qmd$", ".html", script)
+  file.rename(here("R", html_file), here("results", html_file))
+}
+```
+
