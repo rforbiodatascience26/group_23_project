@@ -101,6 +101,7 @@ volcano_plot <- de_results |>
     y = "-log10(p-value)",
     colour = "FDR <= 0.05"
   ) +
+  guides(colour = guide_legend(override.aes = list(size = 4, alpha = 1))) +
   theme_minimal(base_size = 16)
 
 volcano_plot
@@ -182,12 +183,17 @@ adjustment_plot <- adjustment_comparison |>
     )
   ) +
   labs(
-    title = "Effect of adjusting for baseline histological grade",
+    title = "Effect of adjusting for baseline grade",
     x = "log2 fold change, unadjusted",
-    y = "log2 fold change, adjusted for baseline grade",
+    y = "log2 fold change, adjusted",
     colour = "Significant in"
   ) +
-  theme_minimal(base_size = 16)
+  guides(colour = guide_legend(
+    nrow = 2,
+    override.aes = list(size = 4, alpha = 1)
+  )) +
+  theme_minimal(base_size = 16) +
+  theme(legend.position = "bottom")
 
 adjustment_plot
 ```
@@ -207,7 +213,8 @@ key_gene_plot <- key_gene_long |>
     y = "log2 expression",
     fill = NULL
   ) +
-  theme_minimal(base_size = 16)
+  theme_minimal(base_size = 16) +
+  theme(legend.position = "bottom")
 
 key_gene_plot
 ```
@@ -244,8 +251,8 @@ ggsave(
 ggsave(
   here("results/06_key_genes.png"),
   key_gene_plot,
-  width = 10,
-  height = 4,
+  width = 8,
+  height = 6,
   dpi = 300,
   bg = "white"
 )

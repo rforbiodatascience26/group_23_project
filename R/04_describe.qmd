@@ -197,17 +197,34 @@ group_distribution_chart
 
 ## Save plots
 
+All saved plots get the same look for the presentation: a white background
+and text large enough to read on a slide. `save_plot()` avoids repeating
+the same `ggsave()` settings eight times.
+
 ```{r}
 dir.create(here("results"), showWarnings = FALSE)
 
-ggsave(here("results/04_transition.png"), transition_plot, width = 8, height = 6, dpi = 300)
-ggsave(here("results/04_age.png"), age_plot, width = 8, height = 6, dpi = 300)
-ggsave(here("results/04_age_vs_smoking.png"), age_smoking_plot, width = 8, height = 6, dpi = 300)
-ggsave(here("results/04_smoking_by_group.png"), smoking_plot, width = 8, height = 6, dpi = 300)
-ggsave(here("results/04_pca.png"), pca_plot, width = 8, height = 6, dpi = 300)
-ggsave(here("results/04_marker_genes.png"), marker_genes_plot, width = 9, height = 6, dpi = 300)
-ggsave(here("results/04_smoking_genes.png"), smoking_genes_plot, width = 8, height = 6, dpi = 300)
-ggsave(here("results/04_group_distribution.png"), group_distribution_chart, width = 8, height = 6, dpi = 300)
+slide_theme <- theme_minimal(base_size = 16)
+
+save_plot <- function(plot, file_name, width = 8, height = 6) {
+  ggsave(
+    here("results", file_name),
+    plot + slide_theme,
+    width = width,
+    height = height,
+    dpi = 300,
+    bg = "white"
+  )
+}
+
+save_plot(transition_plot, "04_transition.png")
+save_plot(age_plot, "04_age.png")
+save_plot(age_smoking_plot, "04_age_vs_smoking.png")
+save_plot(smoking_plot, "04_smoking_by_group.png")
+save_plot(pca_plot, "04_pca.png")
+save_plot(marker_genes_plot, "04_marker_genes.png", width = 9)
+save_plot(smoking_genes_plot, "04_smoking_genes.png")
+save_plot(group_distribution_chart, "04_group_distribution.png")
 ```
 
 ## Observations

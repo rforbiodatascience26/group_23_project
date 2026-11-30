@@ -166,7 +166,7 @@ Introduction
 
 ::::: {.columns style="margin-top: 0.25em;"}
 
-:::: {.column width="56%" style="font-size: 0.9em;"}
+:::: {.column style="width: 56%; font-size: 0.9em;"}
 
 **Bronchial dysplasia can progress to invasive SCC**
 
@@ -237,7 +237,7 @@ Materials and methods
 
 ::::: {.columns style="margin-top: 0.25em;"}
 
-:::: {.column width="46%" style="font-size: 0.9em; line-height: 1.25;"}
+:::: {.column style="width: 46%; font-size: 0.9em; line-height: 1.25;"}
 
 <p style="margin: 0 0 0.65em;">
 <strong>01 — Data acquisition</strong><br>
@@ -286,7 +286,7 @@ Reconstruct outcome groups from histological diagnoses and validate against orig
 
 :::: {.columns}
 
-::: {.column width="48%" style="text-align: center; font-size: 0.85em; line-height: 1.2;"}
+::: {.column style="width: 48%; text-align: center; font-size: 0.85em; line-height: 1.2;"}
 
 <p style="margin: 0;">
 <span style="font-size: 1.8em; color: #49c8c4;">
@@ -298,7 +298,7 @@ Groups 1 + 3
 
 :::
 
-::: {.column width="48%" style="text-align: center; font-size: 0.85em; line-height: 1.2;"}
+::: {.column style="width: 48%; text-align: center; font-size: 0.85em; line-height: 1.2;"}
 
 <p style="margin: 0;">
 <span style="font-size: 1.8em; color: #49c8c4;">
@@ -713,27 +713,21 @@ PCA condenses all of the roughly 20,000 genes into a few summary axes that captu
 Results
 :::
 
-:::: {.columns}
-::: {.column width="53%"}
-
+::: {.figure-row}
 ::: {.figure-panel .two-plot-panel}
 ![](../results/06_volcano.png){.two-plot-figure fig-alt="Volcano plot of the unadjusted model. Horizontal position is the log2 fold change; vertical position is minus log10 of the raw p-value; colour marks genes with FDR at most 0.05."}
 :::
-
-:::
-::: {.column width="44%"}
-
 ::: {.figure-panel .two-plot-panel}
 ![](../results/06_forest_top20.png){.two-plot-figure fig-alt="The 20 genes with the lowest FDR in the unadjusted model, with 95% confidence intervals. All are higher in lesions dysplastic at follow-up."}
 :::
-
 :::
-::::
 
-::: {.small-note}
-**`r get_n("unadjusted", n_significant)`** of `r get_n("unadjusted", n_genes_tested)` genes significant (BH FDR ≤ 0.05):
+::: {.summary-line}
+**`r get_n("unadjusted", n_significant)`** of `r get_n("unadjusted", n_genes_tested)`
+genes significant (BH FDR ≤ 0.05):
 [`r get_n("unadjusted", n_higher_dysplastic)`]{.warm} higher and
-[`r get_n("unadjusted", n_higher_nondysplastic)`]{.cool} lower in lesions dysplastic at follow-up.
+[`r get_n("unadjusted", n_higher_nondysplastic)`]{.cool} lower in lesions
+dysplastic at follow-up.
 :::
 
 ::: {.source}
@@ -756,39 +750,26 @@ I'll present what the models showed. On the left is the volcano plot: each point
 Results
 :::
 
-:::: {.columns}
-::: {.column width="50%"}
-
-::: {.figure-panel}
-![](../results/06_adjusted_vs_unadjusted.png){.result-figure fig-alt="Each gene's log2 fold change in the unadjusted model against the model adjusted for baseline grade. The dashed diagonal marks unchanged effects."}
+::: {.figure-row}
+::: {.figure-panel .two-plot-panel}
+![](../results/06_adjusted_vs_unadjusted.png){.two-plot-figure fig-alt="Each gene's log2 fold change in the unadjusted model against the model adjusted for baseline grade. The dashed diagonal marks unchanged effects."}
+:::
+::: {.figure-panel .two-plot-panel}
+![](../results/06_key_genes.png){.two-plot-figure fig-alt="Baseline expression of DSG3, JUP and PLK1 in the four outcome groups, coloured by follow-up status."}
+:::
 :::
 
-:::
-::: {.column width="47%"}
-
-::: {.figure-panel .key-genes-panel}
-![](../results/06_key_genes.png){.key-genes-figure fig-alt="Baseline expression of DSG3, JUP and PLK1 in the four outcome groups, coloured by follow-up status."}
-:::
-
-::: {.stat-block}
-[`r get_n("adjusted", n_significant)`]{.medium-stat .accent} of
-`r get_n("unadjusted", n_significant)` genes stay significant after
-adjusting for baseline grade
-:::
-
-::: {.small-note}
-Effects shrink by about `r shrink_pct`% (median);
+::: {.summary-line}
+**`r get_n("adjusted", n_significant)`** of `r get_n("unadjusted", n_significant)`
+genes stay significant; effects shrink by about `r shrink_pct`% (median) and
 `r flipped_text` significant gene changes direction.
 PLK1 `r get_gene("PLK1", "unadjusted", estimate)` →
-`r get_gene("PLK1", "adjusted", estimate)`,
+`r get_gene("PLK1", "adjusted", estimate)` ·
 DSG3 `r get_gene("DSG3", "unadjusted", estimate)` →
-`r get_gene("DSG3", "adjusted", estimate)`,
+`r get_gene("DSG3", "adjusted", estimate)` ·
 JUP `r get_gene("JUP", "unadjusted", estimate)` →
-`r get_gene("JUP", "adjusted", estimate)` (log₂FC, all q ≤ 0.05).
+`r get_gene("JUP", "adjusted", estimate)` (log₂FC).
 :::
-
-:::
-::::
 
 ::: {.source}
 `R/06_analysis_2.qmd` reads `results/05_de_results.tsv`. Figures: `results/06_adjusted_vs_unadjusted.png`, `results/06_key_genes.png`.
@@ -850,13 +831,6 @@ Discussion
 :::
 :::
 
-::: {.repro-box}
-**Reproducible by design.** The paper's analysis is described only in words
-(FDR given as both 0.05 and 0.05%), so we could not rebuild its 395 genes
-exactly. Our pipeline rebuilds every number and plot from the public GEO
-data.
-:::
-
 :::
 ::::
 
@@ -871,10 +845,10 @@ Numbers: `results/05_key_numbers.tsv`. Paper: [Merrick et al., Cancer Research (
 
 ::: {.notes}
 
-**Speaker D · 50 seconds**
+**Speaker D · 45 seconds**
 
-To sum up: of almost 20,000 genes, about `r get_n("unadjusted", n_significant)` differ between lesions that end up abnormal and those that heal, and `r get_n("adjusted", n_significant)` still differ once we account for how abnormal they already looked, including the three genes the paper highlighted. What we can say is that gene activity differs, and part of that goes beyond the starting grade. What we cannot say is that one gene predicts the outcome for a patient, or causes it, or that this holds outside `r n_biopsies` biopsies from one cohort. And one more thing: the paper's analysis is only described in words, so we could not rebuild its numbers exactly, while ours rebuild from the public data. So lesions that stay abnormal already differ in their genes, beyond what the microscope shows. Thank you.
+To sum up: of almost 20,000 genes, about `r get_n("unadjusted", n_significant)` differ between lesions that end up abnormal and those that heal, and `r get_n("adjusted", n_significant)` still differ once we account for how abnormal they already looked, including the three genes the paper highlighted. What we can say is that gene activity differs, and part of that goes beyond the starting grade. What we cannot say is that one gene predicts the outcome for a patient, or causes it, or that this holds outside `r n_biopsies` biopsies from one cohort. So lesions that stay abnormal already differ in their genes, beyond what the microscope shows. Thank you.
 
-**Cue:** Go down the funnel, then the two ledger columns, then the grey box; finish on the last line.
+**Cue:** Go down the funnel, then the two ledger columns; finish on the last line.
 
 :::
