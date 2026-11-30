@@ -28,6 +28,79 @@ execute:
   message: false
 ---
 
+```{r}
+#| label: setup-results
+
+# Numbers on the results slides are read from the files written by
+# R/05_analysis_1.qmd, so nothing is typed in by hand.
+library("here")
+library("tidyverse")
+
+key_numbers <- read_tsv(
+  here("results/05_key_numbers.tsv"),
+  show_col_types = FALSE
+)
+
+de_results <- read_tsv(
+  here("results/05_de_results.tsv"),
+  show_col_types = FALSE
+)
+
+# Number of biopsies in the analysis-ready data
+n_biopsies <- read_tsv(
+  here("data/03_augmented_data.tsv"),
+  col_select = sample_id,
+  show_col_types = FALSE
+) |>
+  count() |>
+  pull(n)
+
+# One count from key_numbers, with a thousands separator
+get_n <- function(which_model, column) {
+  key_numbers |>
+    filter(model == which_model) |>
+    pull({{ column }}) |>
+    scales::comma()
+}
+
+# One value for one gene in one model, rounded for the slides
+get_gene <- function(gene, which_model, column, digits = 2) {
+  de_results |>
+    filter(symbol == gene, model == which_model) |>
+    pull({{ column }}) |>
+    scales::number(accuracy = 10^-digits)
+}
+
+# Each gene's estimate and significance in both models, side by side
+both_models <- de_results |>
+  dplyr::select(entrez_id, model, estimate, is_significant) |>
+  pivot_wider(
+    names_from = model,
+    values_from = c(estimate, is_significant)
+  )
+
+n_sig_both <- both_models |>
+  filter(is_significant_unadjusted, is_significant_adjusted) |>
+  count() |>
+  pull(n) |>
+  scales::comma()
+
+shrinkage <- both_models |>
+  filter(is_significant_unadjusted | is_significant_adjusted) |>
+  summarise(
+    shrink_pct = round(
+      (1 - median(estimate_adjusted / estimate_unadjusted)) * 100
+    ),
+    n_flipped = sum(sign(estimate_adjusted) != sign(estimate_unadjusted))
+  )
+
+shrink_pct <- shrinkage |> pull(shrink_pct)
+flipped_text <- shrinkage |>
+  mutate(text = if_else(n_flipped == 0, "no", scales::comma(n_flipped))) |>
+  pull(text)
+```
+
+
 ## Baseline expression and later bronchial dysplasia {.cover data-visibility="uncounted" data-state="cover-slide"}
 
 <!--
@@ -583,220 +656,174 @@ PCA condenses all of the roughly 20,000 genes into a few summary axes that captu
 
 :::
 
-## 3,101 genes meet the unadjusted FDR threshold {#s7 .plot-slide}
+## `r get_n("unadjusted", n_significant)` genes differ before adjusting for baseline grade {#s8 .plot-slide}
 
 ::: {.section-label}
 Results
 :::
 
-<!-- DYNAMIC REPORTING: use the team's inline R from 05_key_numbers.tsv,
-     model == "unadjusted". Keep raw-p axis separate from BH significance. -->
-
 :::: {.columns}
-::: {.column width="67%"}
+::: {.column width="53%"}
 
-::: {.figure-panel}
-![](../results/06_volcano.png){.result-figure fig-alt="Unadjusted volcano plot. Horizontal position is the expression contrast; vertical position is minus log10 of the raw p-value."}
+::: {.figure-panel .two-plot-panel}
+![](../results/06_volcano.png){.two-plot-figure fig-alt="Volcano plot of the unadjusted model. Horizontal position is the log2 fold change; vertical position is minus log10 of the raw p-value; colour marks genes with FDR at most 0.05."}
 :::
 
 :::
-::: {.column width="29%"}
+::: {.column width="44%"}
 
-::: {.stat-block}
-[1,448]{.big-stat .warm}
-
-higher baseline expression
+::: {.figure-panel .two-plot-panel}
+![](../results/06_forest_top20.png){.two-plot-figure fig-alt="The 20 genes with the lowest FDR in the unadjusted model, with 95% confidence intervals. All are higher in lesions dysplastic at follow-up."}
 :::
 
-::: {.stat-block}
-[1,653]{.big-stat .cool}
-
-lower baseline expression
 :::
-
-Relative to the nondysplastic follow-up group.
+::::
 
 ::: {.small-note}
-Y-axis: **−log₁₀(raw p-value)**  
-Color: **BH q ≤ 0.05**
+**`r get_n("unadjusted", n_significant)`** of `r get_n("unadjusted", n_genes_tested)` genes significant (BH FDR ≤ 0.05):
+[`r get_n("unadjusted", n_higher_dysplastic)`]{.warm} higher and
+[`r get_n("unadjusted", n_higher_nondysplastic)`]{.cool} lower in lesions dysplastic at follow-up.
+:::
+
+::: {.source}
+`R/06_analysis_2.qmd` reads `results/05_de_results.tsv`. Numbers: `results/05_key_numbers.tsv`. Figures: `results/06_volcano.png`, `results/06_forest_top20.png`.
+:::
+
+::: {.notes}
+
+**Speaker D · 55 seconds**
+
+I'll present what the models showed. On the left is the volcano plot: each point is one gene. To the right means more active in lesions that are dysplastic at follow-up, where plus one means twice as active, and higher up means a smaller p-value. After correcting for testing almost 20,000 genes, `r get_n("unadjusted", n_significant)` are significant: `r get_n("unadjusted", n_higher_dysplastic)` higher, in red, and `r get_n("unadjusted", n_higher_nondysplastic)` lower, in blue. On the right are the 20 strongest genes with their 95% confidence intervals. All 20 are higher in dysplastic lesions, and none of the intervals crosses zero. Many are squamous genes, like the SPRR family, and cell-adhesion genes, like DSC3 and JUP. But these lesions were often abnormal already at the start, so how much of this is just the starting grade?
+
+**Cue:** Explain the two axes of the volcano plot first, then move to the forest plot.
+
+:::
+
+## Baseline grade explains part of the signal, not all of it {#s9 .plot-slide}
+
+::: {.section-label}
+Results
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+
+::: {.figure-panel}
+![](../results/06_adjusted_vs_unadjusted.png){.result-figure fig-alt="Each gene's log2 fold change in the unadjusted model against the model adjusted for baseline grade. The dashed diagonal marks unchanged effects."}
+:::
+
+:::
+::: {.column width="47%"}
+
+::: {.figure-panel .key-genes-panel}
+![](../results/06_key_genes.png){.key-genes-figure fig-alt="Baseline expression of DSG3, JUP and PLK1 in the four outcome groups, coloured by follow-up status."}
+:::
+
+::: {.stat-block}
+[`r get_n("adjusted", n_significant)`]{.medium-stat .accent} of
+`r get_n("unadjusted", n_significant)` genes stay significant after
+adjusting for baseline grade
+:::
+
+::: {.small-note}
+Effects shrink by about `r shrink_pct`% (median);
+`r flipped_text` significant gene changes direction.
+PLK1 `r get_gene("PLK1", "unadjusted", estimate)` →
+`r get_gene("PLK1", "adjusted", estimate)`,
+DSG3 `r get_gene("DSG3", "unadjusted", estimate)` →
+`r get_gene("DSG3", "adjusted", estimate)`,
+JUP `r get_gene("JUP", "unadjusted", estimate)` →
+`r get_gene("JUP", "adjusted", estimate)` (log₂FC, all q ≤ 0.05).
 :::
 
 :::
 ::::
 
 ::: {.source}
-Team outputs: `05_volcano.png`, `05_key_numbers.tsv`. Figure shorthand “persistent/regressive” means Groups 1+3 versus 2+4 (32 versus 31 samples).
+`R/06_analysis_2.qmd` reads `results/05_de_results.tsv`. Figures: `results/06_adjusted_vs_unadjusted.png`, `results/06_key_genes.png`.
 :::
 
 ::: {.notes}
 
-**Speaker D · 60 seconds**
+**Speaker D · 55 seconds**
 
-The unadjusted analysis identifies 3,101 genes at the selected false-discovery-rate threshold. Of these, 1,448 have higher baseline expression in the group with dysplasia at follow-up, and 1,653 have lower expression. In the volcano plot, horizontal position shows the estimated log-two expression difference. The vertical axis uses the negative log-ten of the raw p-value, while the point colors use the adjusted significance classification. Those are different quantities. The plot shows extensive association, but it does not establish that all these signals provide information beyond the initial tissue abnormality. Because baseline severity can be associated with both expression and outcome, we next compare these results with the adjusted model.
+To answer that, we added the baseline grade to the model. On the left, each gene's effect before adjustment is on the x-axis, and after adjustment on the y-axis; the dashed line means no change. Effects shrink by about `r shrink_pct` percent, but no significant gene switches sides, and `r get_n("adjusted", n_significant)` genes stay significant. So part of the signal is the starting grade, but not all of it. On the right are the paper's three genes: PLK1 for cell division, DSG3 and JUP for cell adhesion. They are highest in persistent lesions, Group 1, lowest in stable normal ones, Group 4, and stay significant after adjustment.
 
-**Cue:** Explain axes and colors. Plot labels use persistent/regressive shorthand for the full 32-versus-31 contrast.
-
-**Sources:**
-
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_volcano.png
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_key_numbers.tsv
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/05_analysis_1.qmd
+**Cue:** Point to the dashed diagonal first, then to Group 1 versus Group 4 in the right-hand plot.
 
 :::
 
-## Baseline adjustment reduces discoveries to 1,048 {#s8 .plot-slide}
-
-::: {.section-label}
-Results
-:::
-
-<!-- DYNAMIC REPORTING: adjusted counts from 05_key_numbers.tsv;
-     shared/new counts from the two model rows per gene in 05_de_results.tsv. -->
-
-:::: {.columns}
-::: {.column width="67%"}
-
-::: {.figure-panel}
-![](../results/06_adjusted_vs_unadjusted.png){.result-figure fig-alt="Gene effect estimates from the unadjusted and baseline-grade-adjusted models. The diagonal marks unchanged estimates."}
-:::
-
-:::
-::: {.column width="29%"}
-
-::: {.stat-block}
-[1,048]{.big-stat .accent}
-
-significant after adjustment  
-505 higher / 543 lower
-:::
-
-::: {.stat-block}
-[1,046]{.medium-stat}
-
-significant in both models  
-2 significant only after adjustment
-:::
-
-::: {.small-note}
-Changing a significance decision can reflect both effect size and uncertainty.
-:::
-
-:::
-::::
-
-::: {.source}
-Team outputs: `05_adjusted_vs_unadjusted.png`, `05_key_numbers.tsv`, `05_de_results.tsv`. BH q ≤ 0.05 in each model.
-:::
-
-::: {.notes}
-
-**Speaker D · 60 seconds**
-
-After including baseline frozen grade, 1,048 genes meet the same adjusted significance threshold. There are 505 positive and 543 negative outcome coefficients. Of the adjusted discoveries, 1,046 also appear in the unadjusted set, while two become significant only after adjustment. The comparison plot helps us see whether estimated differences remain similar or move toward zero. The reduction in significant genes shows that baseline grade materially affects the analysis. It does not prove that every lost association was false, because adjustment also changes uncertainty. The remaining results support an outcome association conditional on our model's baseline-grade adjustment. They still require caution about other covariates and the assumptions of that adjustment.
-
-**Cue:** Use the diagonal as the unchanged-effect reference. Handoff to Speaker E.
-
-**Sources:**
-
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_adjusted_vs_unadjusted.png
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_key_numbers.tsv
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_de_results.tsv
-
-:::
-
-## Selected cell-cycle and adhesion genes remain associated {#s9 .marker-slide}
-
-::: {.section-label}
-Results and biological interpretation
-:::
-
-<!-- DYNAMIC REPORTING: filter 05_de_results.tsv to model == "adjusted"
-     and symbols PLK1, DSG3, JUP. Boxplots are observed values, not adjusted. -->
-
-::: {.figure-panel .wide-figure}
-![](../results/06_key_genes.png){.marker-figure fig-alt="Observed baseline expression of DSG3, JUP and PLK1 across the four original groups, with separate y scales."}
-:::
-
-::: {.marker-table}
-| Selected gene | Biological context | Adjusted difference, log₂ units | BH q |
-|:--|:--|--:|--:|
-| **PLK1** | Cell-cycle regulation | +0.753 | 0.01270 |
-| **DSG3** | Epithelial adhesion | +1.539 | 0.00342 |
-| **JUP** | Epithelial adhesion | +0.642 | 0.00129 |
-:::
-
-::: {.source}
-Team outputs: `05_key_genes.png`, `05_de_results.tsv`; biology: [Merrick et al. (2018)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6147150/). Separate y scales by gene. Table estimates adjust for baseline grade; boxplots do not.
-:::
-
-::: {.notes}
-
-**Speaker E · 60 seconds**
-
-We examined three genes highlighted by Merrick and colleagues. PLK1 is associated with cell-cycle regulation, while DSG3 and JUP relate to epithelial adhesion. All three retain positive outcome coefficients after baseline-grade adjustment. The estimates are approximately 0.753, 1.539, and 0.642 log-two units, respectively. Their adjusted p-values are about 0.0127, 0.00342, and 0.00129. The boxplots display observed expression across the four trajectories, with a separate vertical scale for each gene. They show the data behind the examples, whereas the adjusted coefficients come from the regression models. These selected genes are consistent with parts of the published biological picture, but three examples do not establish pathway-wide enrichment.
-
-**Cue:** Read symbols as P-L-K-one, D-S-G-three, and JUP. Mention separate y scales; do not compare raw panel heights.
-
-**Sources:**
-
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_key_genes.png
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_de_results.tsv
-- https://pmc.ncbi.nlm.nih.gov/articles/PMC6147150/
-
-:::
-
-## Baseline adjustment changes the expression signal {#s10}
+## What we can conclude {#s10}
 
 ::: {.section-label}
 Discussion
 :::
 
-::: {.closing-claim}
-Selected cell-cycle and adhesion associations persist after accounting for baseline grade.
-:::
-
 :::: {.columns}
-::: {.column width="49%"}
+::: {.column width="44%"}
 
-<p class="subhead">What this project adds</p>
+<p class="subhead">From all genes to the paper's story</p>
 
-- Traceable clinical recoding and gene annotation.
-- A direct comparison of unadjusted and grade-adjusted models.
-- Agreement with selected published gene findings.
+::: {.funnel}
+::: {.funnel-step .step-1}
+**`r get_n("unadjusted", n_genes_tested)`** genes tested
+:::
+::: {.funnel-step .step-2}
+**`r get_n("unadjusted", n_significant)`** differ between the groups
+:::
+::: {.funnel-step .step-3}
+**`r get_n("adjusted", n_significant)`** survive adjustment for grade
+:::
+::: {.funnel-step .step-4}
+**3** key genes match the paper: PLK1, DSG3, JUP
+:::
+:::
 
 :::
-::: {.column width="47%"}
+::: {.column width="53%"}
 
-<p class="subhead">What limits the conclusion</p>
+::: {.ledger}
+::: {.ledger-can}
+<p class="ledger-head">✓ We can say</p>
 
-- Numeric treatment of an ordinal grade.
-- Annotation choices and mixed cell types.
-- Unresolved patient-level dependence.
-- No age/smoking adjustment or external validation.
+- Gene activity differs between lesions that end up dysplastic or not
+- Part of it survives adjustment for the starting grade
+- Key genes agree with the paper in direction
+:::
+::: {.ledger-cannot}
+<p class="ledger-head">✗ We cannot say</p>
+
+- That a gene predicts the outcome for one patient
+- That these genes cause dysplasia
+- That it holds elsewhere: `r n_biopsies` biopsies, one cohort, not independent
+:::
+:::
+
+::: {.repro-box}
+**Reproducible by design.** The paper's analysis is described only in words
+(FDR given as both 0.05 and 0.05%), so we could not rebuild its 395 genes
+exactly. Our pipeline rebuilds every number and plot from the public GEO
+data.
+:::
 
 :::
 ::::
 
 ::: {.takeaway}
-An association within this cohort, with explicit assumptions and reproducible decisions.
+Lesions that stay abnormal already differ in their genes, beyond what the
+microscope shows.
 :::
 
 ::: {.source}
-Sources: [Group 23 code and results](https://github.com/rforbiodatascience26/group_23_project/tree/fd13e837c75dc38433cb2b82a65928679aac16ec); [Merrick et al. (2018)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6147150/). This is a reanalysis, not an exact reproduction of the published 395-gene workflow.
+Numbers: `results/05_key_numbers.tsv`. Paper: [Merrick et al., Cancer Research (2018)](https://doi.org/10.1158/0008-5472.CAN-17-3822), Abstract and Methods.
 :::
 
 ::: {.notes}
 
-**Speaker E · 60 seconds**
+**Speaker D · 50 seconds**
 
-Our main conclusion is that baseline histological grade substantially changes which expression associations we detect, while selected cell-cycle and adhesion genes remain associated with follow-up dysplasia. The project also makes the data decisions visible, from clinical recoding through feature mapping to model comparison. Several limitations frame that conclusion. Baseline grade is ordinal, but our model treats its effect as linear. We have not resolved whether multiple biopsies belong to the same patient. Annotation choices can affect gene summaries, and bulk tissue mixes cell types. Age and smoking were not included in these models. Finally, this is one cohort without independent validation, so our results describe associations and do not demonstrate causation or clinical prediction.
+To sum up: of almost 20,000 genes, about `r get_n("unadjusted", n_significant)` differ between lesions that end up abnormal and those that heal, and `r get_n("adjusted", n_significant)` still differ once we account for how abnormal they already looked, including the three genes the paper highlighted. What we can say is that gene activity differs, and part of that goes beyond the starting grade. What we cannot say is that one gene predicts the outcome for a patient, or causes it, or that this holds outside `r n_biopsies` biopsies from one cohort. And one more thing: the paper's analysis is only described in words, so we could not rebuild its numbers exactly, while ours rebuild from the public data. So lesions that stay abnormal already differ in their genes, beyond what the microscope shows. Thank you.
 
-**Cue:** Finish with one scientific conclusion and one workflow contribution. Invite questions without adding another slide.
-
-**Sources:**
-
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/02_expression_clean.qmd
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/05_analysis_1.qmd
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_key_numbers.tsv
+**Cue:** Go down the funnel, then the two ledger columns, then the grey box; finish on the last line.
 
 :::
