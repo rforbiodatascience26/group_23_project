@@ -49,16 +49,14 @@ Information about the data used and related links:
 
 ## Declaration of AI Use
 
-We used generative AI tools during the project. After discussing it with
-our teaching assistant, we also used AI to help draft parts of the code.
+We used generative AI tools during the project.
 All AI-assisted code was run, checked and edited by us, and we reviewed the
 code together so that every group member can explain it.
 
 **Tools**
 
-- Claude (Anthropic; Claude Opus models), including Claude Code
-- ChatGPT (OpenAI)
-- GitHub Copilot
+- Claude
+- ChatGPT
 - Google Gemini
 
 **Purpose**
@@ -95,13 +93,13 @@ group; AI was used to explore and explain the options.
   lines of at most 80 characters, numbers in the presentation read from
   files.
 - AI suggestions that were wrong were corrected, for example factor levels
-  lost when saving to `.tsv` and invalid YAML copied from formatted text.
+  lost when saving to `.tsv`.
 
 **Impact**
 
 AI tools made setup, debugging and drafting faster, which left more time
 for the analysis and its interpretation. The structure of the analysis
-code and parts of the presentation were shaped by AI drafts, but every
+code and parts of the presentation were shaped in discussion with the models, but every
 result was checked and interpreted by the group. Some AI suggestions
 introduced errors that we only caught by testing, which is why all
 AI-assisted work was verified before use.
