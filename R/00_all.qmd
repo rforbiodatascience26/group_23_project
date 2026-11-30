@@ -33,10 +33,22 @@ library("tidyverse")
 
 ## Render the analysis documents in order
 
-`walk()` renders one document after the other (no loops, as in lab 6).
-`--output-dir` puts each self-contained report directly in `results/`.
+`render_doc()` renders one document, moves its self-contained report to
+`results/`, and stops the run as soon as a document fails, so later steps
+never run on missing or outdated files. `map_int()` applies it to every
+document in order (no loops, as in lab 6).
 
 ```{r}
+render_doc <- function(file) {
+  status <- system2("quarto", c("render", here("R", file)))
+  if (status != 0) {
+    stop("Rendering failed at ", file)
+  }
+  report <- str_replace(file, "\\.qmd$", ".html")
+  file.rename(here("R", report), here("results", report))
+  status
+}
+
 scripts <- c(
   "01_load.qmd",
   "02_expression_clean.qmd",
@@ -47,11 +59,10 @@ scripts <- c(
   "06_analysis_2.qmd"
 )
 
+dir.create(here("results"), showWarnings = FALSE)
+
 render_status <- scripts |>
-  map_int(~ system2(
-    "quarto",
-    c("render", here("R", .x), "--output-dir", here("results"))
-  ))
+  map_int(render_doc)
 
 # Check: 0 means the document rendered without errors
 tibble(document = scripts, status = render_status)

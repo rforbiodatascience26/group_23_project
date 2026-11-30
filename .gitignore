@@ -5,7 +5,7 @@
 
 ##ignore for our project##
 data/
-/.quarto/
+.quarto/
 
 #Ignore the helper output
 *_files/
