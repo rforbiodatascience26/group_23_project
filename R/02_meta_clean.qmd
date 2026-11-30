@@ -1,6 +1,8 @@
 ---
 title: "02_meta_clean"
-format: html
+format:
+  html:
+    embed-resources: true
 ---
 
 ## Load libraries and data
