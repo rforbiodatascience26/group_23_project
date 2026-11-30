@@ -1,6 +1,8 @@
 ---
 title: "02_expression_clean"
-format: html
+format:
+  html:
+    embed-resources: true
 ---
 
 ## Load libraries and data
