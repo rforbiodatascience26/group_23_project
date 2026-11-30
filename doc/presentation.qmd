@@ -20,7 +20,6 @@ format:
     hash: true
     history: false
     preview-links: false
-    footer: "Group 23 / R for Bio Data Science"
     auto-stretch: false
 execute:
   echo: false
@@ -101,22 +100,14 @@ flipped_text <- shrinkage |>
 ```
 
 
-## Baseline expression and later bronchial dysplasia {.cover data-visibility="uncounted" data-state="cover-slide"}
+## Association between gene expression and histological diagnosis of bronchial dysplasia {#title .cover data-visibility="uncounted" data-state="cover-slide"}
 
 <!--
-EDITABLE PRESENTATION SCAFFOLD
-Inspected repository commit: fd13e837c75dc38433cb2b82a65928679aac16ec (28 Nov 2026).
 One title slide + 10 content slides. Total rehearsal time: 10 minutes.
-
-The supplied HTML is a fixed snapshot of the team's committed result tables.
-Before submission, students should connect numerical results to their own R
-reporting chunks and inline expressions, as required by the course FAQ.
-This template supplies presentation markup, styling and narration, not new
-analytical R code. Record and critically review this assistance collectively.
-
-Replace the cover's team placeholder, adapt the speaker notes, and consult
-TEMPLATE_GUIDE.md. Keep the numerical meaning and contrast definition intact.
-Use only ## headings for content slides, so the slide count remains ten.
+Slide anchors (URL #/...): title, introduction, data-import,
+expression-and-augment, describe-and-model, outcome-groups,
+cohort-age-smoking, pca, unadjusted-model, adjusted-model, conclusions.
+The footer text "Group 23 · R for Bio Data Science" is set in presentation.css.
 -->
 
 ::: {.cover-subtitle}
@@ -126,12 +117,8 @@ A reproducible reanalysis of GSE114489
 ::: {.cover-rule}
 :::
 
-::: {.cover-question}
-How much does baseline histology change the expression signal?
-:::
-
 ::: {.cover-team}
-**Group 23**  
+**Group 23**
 Santiago Makoszay Castañon\
 Theodoros Desiniotis\
 Vigneswaran Sekar\
@@ -140,7 +127,7 @@ António Eduardo Gaspar
 :::
 
 ::: {.source}
-Based on [Merrick et al., Cancer Research (2018)](https://doi.org/10.1158/0008-5472.CAN-17-3822). Repository snapshot: 28 November 2026.
+Based on [Merrick et al., Cancer Research (2018)](https://doi.org/10.1158/0008-5472.CAN-17-3822).
 :::
 
 ::: {.notes}
@@ -158,7 +145,7 @@ We are Group 23. We examined baseline gene expression and later bronchial dyspla
 
 :::
 
-## Can gene expression reveal what histology cannot? {#s1 .smaller .nostretch}
+## Can gene expression reveal what histology cannot? {#introduction .smaller .nostretch}
 
 ::: {.section-label}
 Introduction
@@ -175,46 +162,32 @@ Introduction
      alt="Progression from normal tissue to dysplasia and cancer">
 </div>
 
-<div class="trajectories">
-<p>
-<strong>Possible trajectories:</strong><br>
-Develop dysplasia · Remain dysplastic<br>
-Regress · Remain nondysplastic
-</p>
-</div>
+::: {.trajectories}
+**Possible trajectories**
+
+- Develop dysplasia
+- Remain dysplastic
+- Regress
+- Remain nondysplastic
+:::
 
 ::::
 
-:::: {.column .timeline width="40%"}
+:::: {.column width="40%"}
 
-::: {.timepoint}
-
-<p class="subhead">
-At baseline
-</p>
-
-<p>
-Gene expression + histological grade
-</p>
-
-:::
-
-::: {.timeline-gap}
-↓\
-Mean follow-up: 12.3 months
-:::
-
-::: {.timepoint}
-
-<p class="subhead">
-At follow-up
-</p>
-
-<p>
-Histological outcome
-</p>
-
-:::
+<div class="timeline">
+<div class="tl-point">
+<p class="tl-when">At baseline</p>
+<p class="tl-what">Gene expression + histological grade</p>
+</div>
+<div class="tl-gap">
+<p>Mean follow-up: <strong>12.3 months</strong></p>
+</div>
+<div class="tl-point tl-end">
+<p class="tl-when">At follow-up</p>
+<p class="tl-what">Histological outcome</p>
+</div>
+</div>
 
 ::::
 
@@ -230,15 +203,27 @@ Is **baseline gene expression** associated with **future dysplasia status**?
 [Merrick et al. (2018)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6147150/) · [GEO GSE114489](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114489) · [Illustration source](https://nhoreviveresearch.com/blogs/low-grade-vs-high-grade-dysplasia-guide/)
 :::
 
-## Import datasets and tidy metadata {#s2 .smaller .nostretch}
+## Import datasets and tidy metadata {#data-import .smaller .nostretch}
 
 ::: {.section-label}
 Materials and methods
 :::
 
+<div class="pipeline" aria-label="Project workflow; current steps: retrieve and load, metadata clean">
+<div class="pipe-step is-active">Retrieve &amp; load</div>
+<div class="pipe-link"></div>
+<div class="pipe-stack"><div class="pipe-step is-active">Metadata clean</div><div class="pipe-step">Expression clean</div></div>
+<div class="pipe-link"></div>
+<div class="pipe-step">Augment</div>
+<div class="pipe-link"></div>
+<div class="pipe-step">Describe</div>
+<div class="pipe-link"></div>
+<div class="pipe-step">Analyse</div>
+</div>
+
 ::::: {.columns}
 
-:::: {.column .method-steps width="46%"}
+:::: {.column .method-steps width="40%"}
 
 <p>
 <strong>01 — Data acquisition</strong><br>
@@ -263,7 +248,7 @@ Reconstruct outcome groups from histological diagnoses and validate against orig
 
 ::::
 
-:::: {.column width="50%"}
+:::: {.column width="56%"}
 
 <p class="cohort-title">
 <strong>63 bronchial biopsy samples</strong>
@@ -277,12 +262,6 @@ Reconstruct outcome groups from histological diagnoses and validate against orig
 <p class="match-note">
 ✓ 63/63 reconstructed labels matched
 </p>
-
-::::
-
-:::::
-
-<hr class="divider">
 
 <div class="outcome-split">
 <div class="outcome">
@@ -301,229 +280,188 @@ Reconstruct outcome groups from histological diagnoses and validate against orig
 </div>
 </div>
 
+::::
+
+:::::
+
 ::: {.source}
 [GSE114489](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114489) · Team source: `02_meta_clean.qmd` and `04_describe.qmd`
 :::
 
-## The project workflow makes each decision visible {#s3}
+## Probes become genes, then join the clinical data {#expression-and-augment}
 
 ::: {.section-label}
 Materials and methods
 :::
 
-::: {.workflow}
-<div class="workflow-row"><div class="workflow-step"><strong>Load</strong><code>01_load.qmd</code><span>GEOquery retrieves expression + metadata</span></div></div>
-<div class="workflow-link" aria-hidden="true">↓</div>
-<div class="workflow-row paired"><div class="workflow-step"><strong>Clean clinical fields</strong><code>02_meta_clean.qmd</code><span>Histology, group labels, age and smoking</span></div><div class="workflow-step"><strong>Annotate expression</strong><code>02_expression_clean.qmd</code><span>Transcript features mapped to genes</span></div></div>
-<div class="workflow-link" aria-hidden="true">↓</div>
-<div class="workflow-row"><div class="workflow-step"><strong>Join + augment</strong><code>03_augment.qmd</code><span>Join by sample_id, add descriptive variables</span></div></div>
-<div class="workflow-link" aria-hidden="true">↓</div>
-<div class="workflow-row paired"><div class="workflow-step"><strong>Describe</strong><code>04_describe.qmd</code><span>Cohort, histology, PCA and marker plots</span></div><div class="workflow-step"><strong>Model + export</strong><code>05_analysis_1.qmd</code><span>Gene-wise models, result TSVs and PNGs</span></div></div>
-:::
+<div class="pipeline" aria-label="Project workflow; current steps: expression clean and augment">
+<div class="pipe-step">Retrieve &amp; load</div>
+<div class="pipe-link"></div>
+<div class="pipe-stack"><div class="pipe-step">Metadata clean</div><div class="pipe-step is-active">Expression clean</div></div>
+<div class="pipe-link"></div>
+<div class="pipe-step is-active">Augment</div>
+<div class="pipe-link"></div>
+<div class="pipe-step">Describe</div>
+<div class="pipe-link"></div>
+<div class="pipe-step">Analyse</div>
+</div>
 
-::: {.pipeline-end}
-Saved result tables and figures supply the presentation.
-:::
+:::: {.columns .two-panel}
+::: {.column width="47%"}
 
-::: {.source}
-[Group 23 repository](https://github.com/rforbiodatascience26/group_23_project/tree/fd13e837c75dc38433cb2b82a65928679aac16ec). The diagram summarizes the existing scripts.
-:::
+<p class="subhead">Expression clean</p>
 
-::: {.notes}
+- Probes mapped to genes with `hugene10sttranscriptcluster.db`
+- Probes mapping to the same gene collapsed into one row
 
-**Speaker B · 60 seconds**
+<div class="probe-flow">
+<div><span class="pf-n">33,252</span><span class="pf-l">probes</span></div>
+<div class="pf-arrow">→</div>
+<div><span class="pf-n">22,025</span><span class="pf-l">mapped to a gene</span></div>
+<div class="pf-arrow">→</div>
+<div><span class="pf-n accent">19,998</span><span class="pf-l">genes analysed</span></div>
+</div>
 
-Our workflow starts with GEOquery, which retrieves the processed series matrix and sample annotations. The loading document writes separate expression and metadata TSV files. Two cleaning documents then handle the clinical fields and the expression features. The augment document joins the cleaned outputs by sample identifier and creates descriptive variables, including smoking-exposure categories and trajectory labels. The describe document explores the cohort and expression structure. Finally, the analysis document reshapes the augmented table, fits gene-level models, and saves result tables and figures. Keeping these stages and their inputs explicit makes the sequence easier to review. Saved tables keep numerical results connected to the models, and the figures communicate the same comparisons.
+<div class="probe-bars" aria-label="Number of genes by number of probes per gene">
+<p class="pb-head">Probes per gene</p>
+<div class="pb-row"><span class="pb-k">1</span><span class="pb-bar"><i style="width: 100%;"></i></span><span class="pb-v">18,784 genes</span></div>
+<div class="pb-row"><span class="pb-k">2</span><span class="pb-bar"><i style="width: 4.6%;"></i></span><span class="pb-v">858</span></div>
+<div class="pb-row"><span class="pb-k">3</span><span class="pb-bar"><i style="width: 1.2%;"></i></span><span class="pb-v">220</span></div>
+<div class="pb-row"><span class="pb-k">4–10</span><span class="pb-bar"><i style="width: 0.65%;"></i></span><span class="pb-v">122</span></div>
+</div>
 
-**Cue:** Follow the workflow diagram. Name stages rather than reading every filename.
-
-**Sources:**
-
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/01_load.qmd
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/02_meta_clean.qmd
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/02_expression_clean.qmd
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/03_augment.qmd
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/04_describe.qmd
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/05_analysis_1.qmd
-
-:::
-
-## Clinical codes became interpretable variables {#s4}
-
-::: {.section-label}
-Materials and methods
-:::
-
-:::: {.columns}
-::: {.column width="65%"}
-
-::: {.cleaning-table}
-| Source value | Clean representation | Meaning preserved |
-|:--|:--|:--|
-| `5.1` | Grade `5` + flag `TRUE` | Additional angiogenic annotation |
-| `ND` | Missing FFPE grade | Unavailable numeric diagnosis |
-| Follow-up grade `3` | Nondysplastic status | Consistency with GEO groups |
-| `Group 1` in title | Validated outcome label | Reconstructed from histology |
-:::
+<p class="panel-note">The overwhelming majority of genes come from a single probe.</p>
 
 :::
-::: {.column width="31%"}
+::: {.column width="49%"}
 
-::: {.stat-block}
-[63 / 63]{.big-stat}
+<p class="subhead">Augment</p>
 
-reconstructed groups matched
-:::
+- Metadata and expression joined by `sample_id` into one wide dataset
 
-::: {.stat-block}
-[11]{.medium-stat}
+<pre class="glimpse">$ sample_id          &lt;chr&gt; "GSM3142835", "GSM3142836", "GSM3142837", …
+$ outcome_group      &lt;chr&gt; "Group 1", "Group 1", "Group 1", "Group 1", …
+$ age                &lt;dbl&gt; 43, 73, 56, 53, 61, 48, 62, 60, 60, 62, …
+$ smoking_pack_years &lt;dbl&gt; 5, 57, 99, 18, 43, 52, 72, 66, 66, 42, …
+$ baseline_ffpe      &lt;dbl&gt; 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, …
+$ baseline_frozen    &lt;dbl&gt; 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, …
+$ followup           &lt;dbl&gt; 4, 4, 5, 6, 5, 5, 5, 5, 6, 5, …
+  …
+$ `9144`             &lt;dbl&gt; 8.34962, 8.68463, 8.15318, 8.09602, …
+$ `91442`            &lt;dbl&gt; 4.85696, 5.22470, 5.26418, 5.20905, …</pre>
 
-FFPE / frozen grade differences, all within the same baseline status
-:::
+<p class="panel-head">Two new columns</p>
+
+1. Smoking class from pack-years
+2. Histological follow-up status: persistent, regressive, progressive, stable non-dysplasia
+
+<p class="panel-note">Final structure: <strong>63 rows × 20,011 columns</strong></p>
 
 :::
 ::::
 
-::: {.takeaway}
-Keep the validation in the script; retain one outcome-group column in the clean data.
-:::
-
 ::: {.source}
-Team source: [`02_meta_clean.qmd`](https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/02_meta_clean.qmd). Counts also verified during the team's cleaning workflow.
-:::
-
-::: {.notes}
-
-**Speaker B · 60 seconds**
-
-The clinical metadata needed interpretation before conversion. We retained both baseline diagnoses: the fixed-tissue assessment and the frozen-tissue assessment linked to expression measurement. The code ND became a missing fixed-tissue grade. Diagnoses ending in point one carry an angiogenic annotation, so we separated the integer grade from a logical indicator instead of treating the decimal as extra severity. We reconstructed the four groups from baseline frozen grade and follow-up grade. At follow-up, grade three was grouped with nondysplastic outcomes to match the deposited classifications. All 63 reconstructed labels matched the originals. We then kept one outcome-group column, while retaining the reconstruction and comparison in the cleaning document.
-
-**Cue:** Explain one example such as 5.1 becoming grade 5 plus an annotation. Handoff to Speaker C.
-
-**Sources:**
-
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/02_meta_clean.qmd
-- https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114489
-
-:::
-
-## Annotation defines the gene-level dataset {#s5}
-
-::: {.section-label}
-Materials and methods
-:::
-
-:::: {.columns}
-::: {.column width="34%"}
-
-::: {.stat-block}
-[33,252]{.big-stat}
-
-starting transcript-level features
-:::
-
-::: {.stat-block}
-[19,998]{.big-stat .accent}
-
-genes in the saved analysis
-:::
-
-:::
-::: {.column width="62%"}
-
-1. Query `hugene10sttranscriptcluster.db` for Entrez IDs and symbols.
-2. Exclude unmapped features and keep the first mapping per feature.
-3. Average existing **log₂ expression** within each gene.
-4. Reshape to sample rows and join clinical data by `sample_id`.
-
-::: {.small-note}
-Final augmented structure: **63 rows × 20,011 columns**  
-19,998 gene measurements + 13 metadata and derived fields.
-:::
-
-:::
-::::
-
-::: {.takeaway}
-The first-mapping and averaging rules are analytical choices to document.
-:::
-
-::: {.source}
-Team sources: `02_expression_clean.qmd`, `03_augment.qmd` and `05_key_numbers.tsv`. Counts refer to this repository snapshot.
+Team sources: [`02_expression_clean.qmd`](https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/02_expression_clean.qmd) and [`03_augment.qmd`](https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/03_augment.qmd). Probe counts from the expression-cleaning output.
 :::
 
 ::: {.notes}
 
 **Speaker C · 60 seconds**
 
-The starting expression matrix contains 33,252 Affymetrix features across 63 samples. These measurements are already normalized on a log-two scale. Our cleaning script queries the platform annotation package for Entrez identifiers and gene symbols. It removes mappings without an Entrez identifier, retains the first mapping for each feature, and averages log-two expression values when multiple retained features map to the same gene. The saved analysis tests 19,998 genes. We then reshape the table so that samples are rows and join it to metadata using sample identifiers. The first-mapping rule is a simplifying choice that can discard alternative annotations, so it belongs in our interpretation and limitations rather than being treated as a purely mechanical step.
+The bar at the top is our pipeline: we retrieve the data with GEOquery, clean the metadata and the expression data separately, join them in augment, then describe and analyse. This slide covers the two highlighted steps.
 
-**Cue:** Distinguish original transcript-cluster features from gene identifiers. Averaging is on the log2 scale.
+The starting expression matrix contains 33,252 Affymetrix probes across 63 samples, already normalized on a log-two scale. We map probes to genes with the platform annotation package; 22,025 probes map to a gene. When several probes map to the same gene, we collapse them into one row by averaging their log-two values. The overwhelming majority of genes come from a single probe, so this step changes little, and we end up with 19,998 genes.
+
+In augment, we join the metadata and the expression data by sample identifier into one wide table: 63 rows and 20,011 columns. We also create two new columns: a smoking class from pack-years, and the histological follow-up status, persistent, regressive, progressive or stable non-dysplasia.
+
+**Cue:** Point to the highlighted steps first, then the probe numbers, then the table preview.
 
 **Sources:**
 
 - https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/02_expression_clean.qmd
 - https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/03_augment.qmd
-- https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/results/05_key_numbers.tsv
 
 :::
 
-## Two linear models test the role of baseline grade {#s6}
+## Exploring the data shaped two gene-wise models {#describe-and-model}
 
 ::: {.section-label}
 Materials and methods
 :::
 
+<div class="pipeline" aria-label="Project workflow; current steps: describe and analyse">
+<div class="pipe-step">Retrieve &amp; load</div>
+<div class="pipe-link"></div>
+<div class="pipe-stack"><div class="pipe-step">Metadata clean</div><div class="pipe-step">Expression clean</div></div>
+<div class="pipe-link"></div>
+<div class="pipe-step">Augment</div>
+<div class="pipe-link"></div>
+<div class="pipe-step is-active">Describe</div>
+<div class="pipe-link"></div>
+<div class="pipe-step is-active">Analyse</div>
+</div>
+
+:::: {.columns .two-panel}
+::: {.column width="40%"}
+
+<p class="subhead">Describe</p>
+
+Visualizations of the combined dataset to gain initial insights, using boxplots, PCA plots, bar plots and more.
+
+::: {.takeaway}
+From these insights we fitted two models, to account for genes that are already overexpressed in dysplastic tissue.
+:::
+
+:::
+::: {.column width="56%"}
+
+<p class="subhead">Analyse · model creation</p>
+
 ::: {.model-line}
-<p class="subhead">Unadjusted</p>
+<p class="model-tag">Unadjusted</p>
 
 `log2_expr ~ followup_status`
 :::
 
 ::: {.model-line}
-<p class="subhead">Adjusted</p>
+<p class="model-tag">Adjusted</p>
 
 `log2_expr ~ followup_status + baseline_frozen`
 :::
 
-:::: {.columns .model-details}
-::: {.column width="48%"}
+::: {.model-details}
+`nest()` + `map()` + `lm()` + `broom::tidy()` · 19,998 gene-wise fits per model.
 
-**Implementation**  
-`nest()` + `map()` + `lm()` + `broom::tidy()`
+**Interpretation:** a positive outcome coefficient means higher baseline expression in sites dysplastic at follow-up.
 
-19,998 gene-wise fits per model.
-
+p-values corrected with Benjamini-Hochberg within each model. **q ≤ 0.05**.
 :::
-::: {.column width="48%"}
-
-**Interpretation**  
-Positive outcome coefficient: higher baseline expression in sites dysplastic at follow-up.
-
-BH correction within each model. **q ≤ 0.05**.
 
 :::
 ::::
 
 ::: {.source}
-Team source: [`05_analysis_1.qmd`](https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/05_analysis_1.qmd). Reference category: nondysplastic at follow-up. Ordinary linear regression.
+Team sources: [`04_describe.qmd`](https://github.com/rforbiodatascience26/group_23_project/blob/main/R/04_describe.qmd) and [`05_analysis_1.qmd`](https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/05_analysis_1.qmd). Reference category: nondysplastic at follow-up. Ordinary linear regression.
 :::
 
 ::: {.notes}
 
 **Speaker C · 60 seconds**
 
-For each gene, the response variable is baseline log-two expression. The first model includes only follow-up dysplasia status. The second includes that status plus the numerical baseline frozen grade. We implement this with nested gene tables, map to fit ordinary linear models, and broom to extract estimates and confidence intervals. The reference group has no dysplasia at follow-up. A positive outcome coefficient therefore means higher baseline expression in sites that later have dysplasia. We adjust p-values using Benjamini-Hochberg separately within each model and use a five-percent threshold. These are ordinary gene-wise linear models. They differ from limma and from the original paper's full analysis, so identical gene counts are not expected.
+In describe, we visualize the combined dataset with boxplots, PCA plots, bar plots and more, to gain initial insights. You will see the most important ones in a moment. They showed that expression strongly follows the grade the tissue already had, so we decided to fit two models.
 
-**Cue:** Point to the two formulas and reference group. Handoff to Speaker D.
+For each gene, the response is baseline log-two expression. The unadjusted model includes only follow-up dysplasia status. The adjusted model adds the numerical baseline frozen grade, to account for genes that are simply higher in tissue that is already dysplastic. We implement this with nested gene tables, map to fit ordinary linear models, and broom to extract the estimates. The reference group has no dysplasia at follow-up, so a positive coefficient means higher baseline expression in sites that later have dysplasia. We correct p-values with Benjamini-Hochberg within each model and use a five-percent threshold. These are ordinary gene-wise linear models, not limma, so identical gene counts to the paper are not expected.
+
+**Cue:** Point to the two formulas. Handoff to Vigneswaran.
 
 **Sources:**
 
+- https://github.com/rforbiodatascience26/group_23_project/blob/main/R/04_describe.qmd
 - https://github.com/rforbiodatascience26/group_23_project/blob/fd13e837c75dc38433cb2b82a65928679aac16ec/R/05_analysis_1.qmd
 
 :::
 
-## The four groups follow from how histology changed between biopsies {#describe-groups .plot-slide}
+## The four groups follow from how histology changed between biopsies {#outcome-groups .plot-slide}
 
 ::: {.section-label}
 Results
@@ -585,7 +523,7 @@ Each biopsy has a histology grade from one to seven, once at baseline and once a
 
 :::
 
-## The groups are comparable in age and smoking {#describe-cohort .plot-slide}
+## The groups are comparable in age and smoking {#cohort-age-smoking .plot-slide}
 
 ::: {.section-label}
 Results
@@ -641,7 +579,7 @@ On the left, each point is a biopsy: age against pack-years, which is packs per 
 
 :::
 
-## Gene expression mainly follows histological grade {#describe-pca .plot-slide}
+## Gene expression mainly follows histological grade {#pca .plot-slide}
 
 ::: {.section-label}
 Results
@@ -696,7 +634,7 @@ PCA condenses all of the roughly 20,000 genes into a few summary axes that captu
 
 :::
 
-## `r get_n("unadjusted", n_significant)` genes differ before adjusting for baseline grade {#s8 .plot-slide}
+## `r get_n("unadjusted", n_significant)` genes separate lesions that will be dysplastic at follow-up {#unadjusted-model .plot-slide}
 
 ::: {.section-label}
 Results
@@ -733,7 +671,7 @@ I'll present what the models showed. On the left is the volcano plot: each point
 
 :::
 
-## Baseline grade explains part of the signal, not all of it {#s9 .plot-slide}
+## `r get_n("adjusted", n_significant)` genes remain associated after adjusting for baseline grade {#adjusted-model .plot-slide}
 
 ::: {.section-label}
 Results
@@ -774,7 +712,7 @@ To answer that, we added the baseline grade to the model. On the left, each gene
 
 :::
 
-## What we can conclude {#s10}
+## What we can conclude {#conclusions}
 
 ::: {.section-label}
 Discussion
@@ -816,7 +754,7 @@ Discussion
 
 - That a gene predicts the outcome for one patient
 - That these genes cause dysplasia
-- That it holds elsewhere: `r n_biopsies` biopsies, one cohort, not independent
+- That the signal is fully independent of histology: grade enters the model only as one number from one biopsy
 :::
 :::
 
@@ -836,7 +774,7 @@ Numbers: `results/05_key_numbers.tsv`. Paper: [Merrick et al., Cancer Research (
 
 **Speaker D · 45 seconds**
 
-To sum up: of almost 20,000 genes, about `r get_n("unadjusted", n_significant)` differ between lesions that end up abnormal and those that heal, and `r get_n("adjusted", n_significant)` still differ once we account for how abnormal they already looked, including the three genes the paper highlighted. What we can say is that gene activity differs, and part of that goes beyond the starting grade. What we cannot say is that one gene predicts the outcome for a patient, or causes it, or that this holds outside `r n_biopsies` biopsies from one cohort. So lesions that stay abnormal already differ in their genes, beyond what the microscope shows. Thank you.
+To sum up: of almost 20,000 genes, about `r get_n("unadjusted", n_significant)` differ between lesions that end up abnormal and those that heal, and `r get_n("adjusted", n_significant)` still differ once we account for how abnormal they already looked, including the three genes the paper highlighted. What we can say is that gene activity differs, and part of that goes beyond the starting grade. What we cannot say is that one gene predicts the outcome for a patient, or causes it, or that the signal is fully independent of histology, because the grade enters our model only as one number from one biopsy. So lesions that stay abnormal already differ in their genes, beyond what the microscope shows. Thank you.
 
 **Cue:** Go down the funnel, then the two ledger columns; finish on the last line.
 

@@ -119,8 +119,22 @@
   right: 40px;
   border-top: 1px solid var(--deck-line);
   padding-top: 11px;
+  padding-right: 330px;          /* room for the footer label on the right */
   font-size: 16px;
   line-height: 1.35;
+  color: var(--deck-faint);
+}
+/* Footer label sits inside every slide, on the source line's baseline,
+   so it scales with the slide instead of floating in the window. */
+.reveal .slides section:not(.cover)::after {
+  content: "Group 23 · R for Bio Data Science";
+  position: absolute;
+  right: 40px;
+  bottom: 26px;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   color: var(--deck-faint);
 }
 .reveal .source p { margin: 0; }
@@ -130,17 +144,19 @@
 
 .reveal .slide-number {
   font-family: var(--font-sans);
-  font-size: 16px;
-  color: var(--deck-faint);
-  background: transparent;
-  right: 40px;
-  bottom: 30px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--deck-muted);
+  background: var(--deck-panel);
+  border: 1px solid var(--deck-line);
+  border-radius: 999px;
+  padding: 3px 12px;
+  right: 14px;
+  bottom: 12px;
 }
-.reveal .slide-number a { border: 0; }
-.reveal .footer { font-size: 14px; color: var(--deck-faint); letter-spacing: 0.04em; }
-.reveal .footer p { margin: 0; }
-.reveal:has(.slides > section.cover.present) .slide-number,
-.reveal:has(.slides > section.cover.present) .footer { display: none !important; }
+.reveal .slide-number a { border: 0; color: inherit; }
+.reveal .footer { display: none; }
+.reveal:has(.slides > section.cover.present) .slide-number { display: none !important; }
 .reveal .progress { height: 3px; color: var(--deck-accent); background: var(--deck-line); }
 .reveal .controls { color: var(--deck-accent); }
 
@@ -239,13 +255,37 @@
 .reveal .intro-figure { text-align: center; margin: 14px 0 10px; }
 .reveal .intro-figure img { max-height: 300px; max-width: 100%; width: auto; height: auto;
   margin: 0; border: 0; box-shadow: none; }
-.reveal .trajectories p { margin: 10px 0 0; line-height: 1.35; color: var(--deck-muted); }
-.reveal .trajectories strong { color: var(--deck-fg); }
-.reveal .timeline .timepoint { margin: 0; padding: 18px 0 14px; }
-.reveal .timeline .timepoint p { margin: 0; }
-.reveal .timeline .subhead { margin: 0 0 6px; }
-.reveal .timeline-gap { text-align: center; font-size: 0.78em; color: var(--deck-muted); margin: 10px 0 14px; }
-.reveal .timeline-gap p { margin: 0; line-height: 1.4; }
+.reveal .trajectories { margin-top: 8px; }
+.reveal .trajectories p { margin: 0 0 8px; color: var(--deck-fg); }
+.reveal .trajectories ul { list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.reveal .trajectories li { margin: 0; padding: 6px 14px; font-size: 0.88em; line-height: 1.3;
+  background: var(--deck-panel); border: 1px solid var(--deck-line); border-radius: 4px;
+  color: var(--deck-muted); }
+
+/* Baseline -> follow-up timeline: two cards joined by a vertical rail */
+#introduction .columns { align-items: center; }
+.reveal .timeline { position: relative; padding-left: 46px; }
+.reveal .timeline::before {               /* the rail */
+  content: ""; position: absolute; left: 15px; top: 36px; bottom: 36px;
+  width: 2px; background: linear-gradient(var(--deck-accent), var(--deck-warm));
+}
+.reveal .tl-point { position: relative; padding: 18px 22px; background: var(--deck-panel);
+  border: 1px solid var(--deck-line); border-radius: 6px; }
+.reveal .tl-point::before {               /* the dot on the rail */
+  content: ""; position: absolute; left: -39px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px; border-radius: 50%; background: var(--deck-accent);
+  box-shadow: 0 0 0 5px #ffffff;
+}
+.reveal .tl-point.tl-end::before { background: var(--deck-warm); }
+.reveal .tl-point p { margin: 0; }
+.reveal .tl-when { font-size: 0.8em; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--deck-accent); }
+.reveal .tl-end .tl-when { color: var(--deck-warm); }
+.reveal .tl-what { margin-top: 4px !important; font-size: 1em; color: var(--deck-strong); line-height: 1.3; }
+.reveal .tl-gap { padding: 26px 0 26px 2px; }
+.reveal .tl-gap p { margin: 0; font-size: 0.85em; color: var(--deck-muted); }
+.reveal .tl-gap strong { color: var(--deck-strong); }
 
 /* ---- Slide 2: import + metadata ----------------------------------- */
 .reveal .method-steps { font-size: 0.9em; line-height: 1.28; }
@@ -253,12 +293,20 @@
 .reveal .method-steps p:last-child { margin-bottom: 0; }
 .reveal .method-steps strong { color: var(--deck-accent); }
 .reveal .cohort-title { text-align: center; margin: 0; }
-.reveal .cohort-figure { text-align: center; margin: 8px 0; }
-.reveal .cohort-figure img { max-height: 270px; max-width: 100%; width: auto; height: auto;
+.reveal .cohort-figure { text-align: center; margin: 6px 0; }
+.reveal .cohort-figure img { max-height: 440px; max-width: 100%; width: auto; height: auto;
   margin: 0; border: 0; box-shadow: none; }
+/* Slide 2 also carries the pipeline bar, so the chart gives up a little height */
+.reveal #data-import .pipeline { margin-bottom: 18px; }
+.reveal #data-import .pipe-step { font-size: 17px; padding: 5px 16px; }
+.reveal #data-import .pipe-stack { gap: 6px; }
+.reveal #data-import .cohort-figure img { max-height: 340px; }
+.reveal #data-import .method-steps p { margin-bottom: 12px; }
+.reveal #data-import .outcome-split { margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid var(--deck-line); }
 .reveal .match-note { text-align: center; font-size: 0.8em; margin: 0; color: var(--deck-good); font-weight: 600; }
 .reveal .divider { border: 0; border-top: 1px solid var(--deck-line); margin: 12px 0; }
-.reveal #s2 h2, .reveal #s1 h2 { margin-bottom: 14px; }
+.reveal #data-import h2, .reveal #introduction h2 { margin-bottom: 14px; }
 .reveal .outcome-split { display: grid; grid-template-columns: 1fr 1fr; gap: 4%; }
 .reveal .outcome { text-align: center; font-size: 0.85em; line-height: 1.25; }
 .reveal .outcome p { margin: 0; }
@@ -268,7 +316,56 @@
 .reveal .outcome .outcome-n.cool { color: var(--deck-cool); }
 .reveal .outcome .groups { color: var(--deck-muted); }
 
-/* ---- Slide 3: workflow -------------------------------------------- */
+/* ---- Slides 3-4: pipeline header and two-panel layout -------------- */
+.reveal .pipeline { display: flex; align-items: center; margin: 0 0 26px; }
+.reveal .pipe-step { flex: none; padding: 7px 18px; font-size: 19px; font-weight: 600;
+  line-height: 1.2; white-space: nowrap; color: var(--deck-muted); background: var(--deck-panel);
+  border: 1.5px solid var(--deck-line); border-radius: 999px; }
+.reveal .pipe-step.is-active { color: #ffffff; background: var(--deck-accent); border-color: var(--deck-accent); }
+.reveal .pipe-stack { display: flex; flex-direction: column; gap: 8px; flex: none; }
+.reveal .pipe-link { flex: 1 1 20px; min-width: 20px; height: 2px; background: var(--deck-line); }
+
+.reveal .two-panel { font-size: 25px; }
+.reveal .two-panel .column + .column { border-left: 1px solid var(--deck-line); padding-left: 3%; }
+.reveal .two-panel .subhead { font-size: 28px; margin-bottom: 8px; }
+.reveal .two-panel ul, .reveal .two-panel ol { margin-top: 0; margin-bottom: 12px; }
+.reveal .two-panel li { margin-bottom: 6px; line-height: 1.32; }
+.reveal .two-panel code { font-size: 0.82em; }
+.reveal .panel-head { font-weight: 700; color: var(--deck-strong); margin: 14px 0 6px; }
+.reveal .panel-note { margin: 10px 0 0; color: var(--deck-muted); font-size: 0.92em; }
+.reveal .panel-note strong { color: var(--deck-accent); }
+
+.reveal .probe-flow { display: flex; align-items: flex-end; gap: 14px; margin: 14px 0 16px; }
+.reveal .probe-flow > div { display: flex; flex-direction: column; }
+.reveal .pf-n { font-size: 46px; font-weight: 600; line-height: 1; letter-spacing: -0.02em;
+  color: var(--deck-strong); font-variant-numeric: tabular-nums; }
+.reveal .pf-n.accent { color: var(--deck-accent); }
+.reveal .pf-l { font-size: 18px; color: var(--deck-muted); margin-top: 4px; }
+.reveal .probe-flow .pf-arrow { font-size: 30px; color: var(--deck-faint); padding-bottom: 22px; }
+
+.reveal .probe-bars { font-size: 20px; }
+.reveal .pb-head { margin: 0 0 6px; font-size: 16px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--deck-faint); }
+.reveal .pb-row { display: grid; grid-template-columns: 56px 1fr 130px; align-items: center;
+  gap: 12px; margin-bottom: 6px; }
+.reveal .pb-k { text-align: right; color: var(--deck-muted); font-variant-numeric: tabular-nums; }
+.reveal .pb-bar { height: 14px; background: var(--deck-panel); border-radius: 2px; }
+.reveal .pb-bar i { display: block; height: 100%; min-width: 3px; background: var(--deck-accent); border-radius: 2px; }
+.reveal .pb-v { color: var(--deck-fg); font-variant-numeric: tabular-nums; }
+
+.reveal pre.glimpse { width: 100%; box-shadow: none; margin: 8px 0 6px; padding: 12px 16px;
+  font-family: var(--font-mono); font-size: 14.5px; line-height: 1.5; color: var(--deck-fg);
+  background: var(--deck-panel); border: 1px solid var(--deck-line); border-radius: 4px;
+  white-space: pre; overflow: hidden; }
+
+#describe-and-model .takeaway { font-size: 25px; margin-top: 22px; }
+.reveal .model-tag { margin: 0 0 6px; font-size: 17px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--deck-accent); }
+#describe-and-model .model-line { margin: 0 0 14px; padding: 12px 20px 14px; }
+#describe-and-model .model-line code { font-size: 28px; }
+#describe-and-model .model-details { font-size: 24px; margin-top: 6px; }
+
+/* ---- Workflow diagram (kept for reuse) ----------------------------- */
 .reveal .workflow { max-width: 1400px; margin: 0 auto; }
 .reveal .workflow-row { display: flex; justify-content: center; gap: 60px; }
 .reveal .workflow-step {
@@ -310,8 +407,8 @@
 .reveal .plot-slide .small-note { font-size: 22px; border-top: 1px solid var(--deck-line); padding-top: 4px; }
 
 /* Two-line titles: keep the figure above the source line */
-.reveal #describe-groups .figure-panel,
-.reveal #describe-groups .result-figure { height: 540px; }
+.reveal #outcome-groups .figure-panel,
+.reveal #outcome-groups .result-figure { height: 540px; }
 
 /* Two figures side by side with one summary line below (slides 8 and 9) */
 .reveal .figure-row { display: flex; gap: 24px; margin-top: 4px; }
@@ -335,7 +432,7 @@
 .reveal .closing-claim p { line-height: 1.25; }
 
 /* ---- Slide 10: funnel and can / cannot ledger --------------------- */
-.reveal #s10 .columns { display: flex; align-items: center; }
+.reveal #conclusions .columns { display: flex; align-items: center; }
 .reveal .funnel { margin-top: 6px; }
 .reveal .funnel-step { box-sizing: border-box; margin: 0 auto 14px; padding: 18px 14px;
   text-align: center; font-size: 24px; line-height: 1.2; border-radius: 4px; }
@@ -351,13 +448,13 @@
 .reveal .ledger .ledger-can { border-top-color: var(--deck-good); }
 .reveal .ledger .ledger-cannot { border-top-color: var(--deck-warm); }
 .reveal .ledger ul { margin-left: 0.9em; }
-.reveal #s10 .ledger li { font-size: 24px; margin-bottom: 14px; line-height: 1.32; }
+.reveal #conclusions .ledger li { font-size: 24px; margin-bottom: 14px; line-height: 1.32; }
 .reveal .ledger-can li::marker { color: var(--deck-good); }
 .reveal .ledger-cannot li::marker { color: var(--deck-warm); }
 .reveal .ledger-head { font-size: 26px; font-weight: 700; margin: 0 0 12px; }
 .reveal .ledger-can .ledger-head { color: var(--deck-good); }
 .reveal .ledger-cannot .ledger-head { color: var(--deck-warm); }
-.reveal #s10 .takeaway { margin-top: 26px; font-size: 28px; font-family: var(--font-serif); }
+.reveal #conclusions .takeaway { margin-top: 26px; font-size: 28px; font-family: var(--font-serif); }
 
 /* ---- Print / PDF export ------------------------------------------- */
 @media print {
