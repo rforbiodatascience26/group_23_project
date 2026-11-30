@@ -1,0 +1,3 @@
+project:
+  format: revealjs
+    embded-resources: true
